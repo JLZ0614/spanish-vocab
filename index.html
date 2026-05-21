@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>西语词汇卡片</title>
+<style>
+:root {
+  --bg: #faf8f5;
+  --card: #fff;
+  --text: #4a4a4a;
+  --text-light: #8a8a8a;
+  --accent: #7d9b76;
+  --border: #e8e4df;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.container { max-width: 960px; margin: 0 auto; padding: 40px 24px 60px; }
+
+.header { text-align: center; margin-bottom: 28px; }
+.header h1 { font-size: 1.3rem; font-weight: 500; color: var(--accent); letter-spacing: .06em; }
+
+.search-wrap {
+  display: flex; gap: 6px; max-width: 460px; margin: 0 auto 32px;
+  background: var(--card); border-radius: 26px; padding: 5px 5px 5px 18px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  transition: box-shadow .25s;
+}
+.search-wrap:focus-within { box-shadow: 0 2px 12px rgba(0,0,0,.07); }
+.search-wrap input {
+  flex: 1; border: none; outline: none; font-size: .9rem;
+  background: transparent; color: var(--text); min-width: 0;
+}
+.search-wrap input::placeholder { color: #c8c4be; }
+.btn-search {
+  flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
+  border: none; background: var(--accent); color: #fff; font-size: .95rem;
+  cursor: pointer; transition: opacity .2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-search:hover { opacity: .85; }
+
+#searchResult { max-width: 460px; margin: 0 auto 28px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  background: var(--card); border-radius: 14px; padding: 18px 14px 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.03);
+  transition: all .25s ease;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; min-height: 120px;
+}
+.card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.06); transform: translateY(-1px); }
+.card.highlight { border: 1.5px solid var(--accent); background: #f9fbf8; }
+
+.card .es {
+  font-size: 1.2rem; font-weight: 500; color: #3a3a3a;
+  line-height: 1.4; word-break: break-word;
+}
+.card .zh { font-size: .82rem; color: var(--text-light); margin-top: 4px; }
+
+.card .syns {
+  margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px;
+  justify-content: center; min-height: 22px;
+}
+.card .syns span {
+  font-size: .68rem; background: #f3f1ed; color: #9a9a9a;
+  padding: 2px 8px; border-radius: 8px; white-space: nowrap;
+}
+
+.card .speak {
+  margin-top: auto; padding-top: 8px;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--border); background: transparent;
+  cursor: pointer; font-size: .8rem; transition: all .2s;
+  display: flex; align-items: center; justify-content: center; color: var(--accent);
+}
+.card .speak:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.loading { text-align: center; padding: 16px; color: var(--text-light); font-size: .8rem; }
+.footer { text-align: center; margin-top: 40px; font-size: .68rem; color: #d5d2cc; }
+
+@media (max-width: 600px) {
+  .container { padding: 24px 12px 40px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .card { padding: 14px 10px 10px; min-height: 105px; }
+  .card .es { font-size: 1.05rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header"><h1>Vocabulario</h1></div>
+
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="输入西语或中文，自动翻译..." autocomplete="off">
+    <button class="btn-search" id="btnSearch">&#8594;</button>
+  </div>
+
+  <div id="searchResult"></div>
+  <div class="grid" id="cardGrid"></div>
+  <div class="footer">每日更新 &middot; 点击 &#x1F50A; 听发音</div>
+</div>
+
+<script>
+// ============ 词库 (A1–B2, 含近义词组) ============
+const vocabulary = [
+  // A1
+  { es: "hola", zh: "你好", syn: ["saludo"] },
+  { es: "adiós", zh: "再见", syn: ["despedida"] },
+  { es: "buenos días", zh: "早上好", syn: ["saludo"] },
+  { es: "buenas noches", zh: "晚安", syn: ["despedida"] },
+  { es: "gracias", zh: "谢谢", syn: ["agradecimiento"] },
+  { es: "por favor", zh: "请", syn: ["cortesía"] },
+  { es: "de nada", zh: "不客气", syn: ["cortesía"] },
+  { es: "lo siento", zh: "对不起", syn: ["disculpa"] },
+  { es: "perdón", zh: "抱歉", syn: ["disculpa"] },
+  { es: "sí", zh: "是", syn: ["afirmación"] },
+  { es: "no", zh: "不", syn: ["negación"] },
+  { es: "nombre", zh: "名字", syn: ["identidad"] },
+  { es: "amigo", zh: "朋友", syn: ["compañero","colega"] },
+  { es: "familia", zh: "家庭", syn: ["hogar","parentesco"] },
+  { es: "casa", zh: "家", syn: ["hogar","vivienda","residencia"] },
+  { es: "escuela", zh: "学校", syn: ["colegio","instituto"] },
+  { es: "trabajo", zh: "工作", syn: ["empleo","oficio","labor"] },
+  { es: "agua", zh: "水", syn: ["líquido"] },
+  { es: "comida", zh: "食物", syn: ["alimento","nutrición"] },
+  { es: "pan", zh: "面包", syn: ["alimento"] },
+  { es: "leche", zh: "牛奶", syn: ["bebida","lácteo"] },
+  { es: "café", zh: "咖啡", syn: ["bebida","infusión"] },
+  { es: "grande", zh: "大的", syn: ["enorme","amplio","extenso"] },
+  { es: "pequeño", zh: "小的", syn: ["chico","diminuto","mínimo"] },
+  { es: "bueno", zh: "好的", syn: ["excelente","positivo","favorable"] },
+  { es: "malo", zh: "坏的", syn: ["negativo","pésimo","dañino"] },
+  { es: "bonito", zh: "漂亮的", syn: ["hermoso","bello","lindo","guapo"] },
+  { es: "nuevo", zh: "新的", syn: ["reciente","moderno","fresco"] },
+  { es: "viejo", zh: "老的", syn: ["antiguo","anciano","añejo"] },
+  { es: "blanco", zh: "白色的", syn: ["claro","pálido"] },
+  { es: "negro", zh: "黑色的", syn: ["oscuro","sombrío"] },
+  { es: "rojo", zh: "红色的", syn: ["colorado","carmesí"] },
+  { es: "azul", zh: "蓝色的", syn: ["celeste","azulado"] },
+  { es: "verde", zh: "绿色的", syn: ["esmeralda","verdoso"] },
+  { es: "hombre", zh: "男人", syn: ["varón","caballero","señor"] },
+  { es: "mujer", zh: "女人", syn: ["dama","señora","fémina"] },
+  { es: "niño", zh: "孩子", syn: ["chico","pequeño","infante"] },
+  { es: "padre", zh: "父亲", syn: ["papá","progenitor"] },
+  { es: "madre", zh: "母亲", syn: ["mamá","progenitora"] },
+  { es: "hermano", zh: "兄弟", syn: ["familiar","pariente"] },
+  { es: "hermana", zh: "姐妹", syn: ["familiar","pariente"] },
+  { es: "hijo", zh: "儿子", syn: ["descendiente"] },
+  { es: "hija", zh: "女儿", syn: ["descendiente"] },
+  { es: "perro", zh: "狗", syn: ["can","animal","mascota"] },
+  { es: "gato", zh: "猫", syn: ["felino","animal","mascota"] },
+  { es: "mesa", zh: "桌子", syn: ["mueble","escritorio"] },
+  { es: "silla", zh: "椅子", syn: ["asiento","mueble"] },
+  { es: "puerta", zh: "门", syn: ["entrada","acceso","portón"] },
+  { es: "ventana", zh: "窗户", syn: ["abertura","cristal"] },
+  { es: "cama", zh: "床", syn: ["lecho","mueble","descanso"] },
+  { es: "ciudad", zh: "城市", syn: ["urbe","población","metrópolis"] },
+  { es: "país", zh: "国家", syn: ["nación","estado","patria"] },
+  { es: "dinero", zh: "钱", syn: ["efectivo","moneda","capital"] },
+  { es: "tiempo", zh: "时间", syn: ["momento","período","época"] },
+  { es: "día", zh: "白天", syn: ["jornada","fecha"] },
+  { es: "noche", zh: "夜晚", syn: ["oscuridad","madrugada","anochecer"] },
+  { es: "mañana", zh: "明天", syn: ["futuro","amanecer"] },
+  { es: "hoy", zh: "今天", syn: ["presente","actualidad"] },
+  { es: "ayer", zh: "昨天", syn: ["pasado","anterior"] },
+  { es: "siempre", zh: "永远", syn: ["eterno","permanente","constante"] },
+  { es: "nunca", zh: "从不", syn: ["jamás","ninguna"] },
+  { es: "mucho", zh: "很多", syn: ["bastante","abundante","numeroso"] },
+  { es: "poco", zh: "很少", syn: ["escaso","mínimo","limitado"] },
+  { es: "muy", zh: "非常", syn: ["extremadamente","sumamente"] },
+  { es: "aquí", zh: "这里", syn: ["acá","presente"] },
+  { es: "allí", zh: "那里", syn: ["allá","lejos"] },
+  { es: "ser", zh: "是(本质)", syn: ["existir","pertenecer"] },
+  { es: "estar", zh: "在(状态)", syn: ["encontrarse","ubicarse","permanecer"] },
+  { es: "tener", zh: "有", syn: ["poseer","contar","disponer"] },
+  { es: "hacer", zh: "做", syn: ["realizar","elaborar","crear"] },
+  { es: "ir", zh: "去", syn: ["marchar","dirigirse","acudir"] },
+  { es: "comer", zh: "吃", syn: ["ingerir","alimentarse","cenar"] },
+  { es: "beber", zh: "喝", syn: ["tomar","ingerir"] },
+  { es: "hablar", zh: "说话", syn: ["conversar","dialogar","comunicar"] },
+  { es: "vivir", zh: "生活", syn: ["residir","habitar","existir"] },
+  { es: "querer", zh: "想要", syn: ["desear","anhelar","amar"] },
+  { es: "poder", zh: "能够", syn: ["lograr","conseguir","capacidad"] },
+
+  // A2
+  { es: "cocina", zh: "厨房", syn: ["estancia","habitación"] },
+  { es: "baño", zh: "浴室", syn: ["aseo","ducha","lavabo"] },
+  { es: "jardín", zh: "花园", syn: ["parque","patio","huerto"] },
+  { es: "llave", zh: "钥匙", syn: ["acceso","apertura"] },
+  { es: "reloj", zh: "钟表", syn: ["hora","cronómetro","tiempo"] },
+  { es: "gafas", zh: "眼镜", syn: ["lentes","anteojos"] },
+  { es: "ropa", zh: "衣服", syn: ["vestimenta","prenda","atuendo"] },
+  { es: "zapato", zh: "鞋子", syn: ["calzado","sandalia","bota"] },
+  { es: "sol", zh: "太阳", syn: ["astro","estrella","luz"] },
+  { es: "luna", zh: "月亮", syn: ["astro","satélite","noche"] },
+  { es: "estrella", zh: "星星", syn: ["astro","cuerpo celeste"] },
+  { es: "mar", zh: "海", syn: ["océano","agua","costa"] },
+  { es: "montaña", zh: "山", syn: ["monte","cerro","cumbre","sierra"] },
+  { es: "río", zh: "河流", syn: ["arroyo","caudal","torrente"] },
+  { es: "bosque", zh: "森林", syn: ["selva","arboleda","naturaleza"] },
+  { es: "playa", zh: "海滩", syn: ["costa","orilla","arena","litoral"] },
+  { es: "flor", zh: "花", syn: ["planta","pétalo","rosa"] },
+  { es: "árbol", zh: "树", syn: ["planta","arbusto","naturaleza"] },
+  { es: "pájaro", zh: "鸟", syn: ["ave","animal","volador"] },
+  { es: "pescado", zh: "鱼", syn: ["pez","animal","marino"] },
+  { es: "caballo", zh: "马", syn: ["animal","equino","corcel"] },
+  { es: "corazón", zh: "心", syn: ["órgano","sentimiento","centro"] },
+  { es: "cuerpo", zh: "身体", syn: ["organismo","físico","figura"] },
+  { es: "mano", zh: "手", syn: ["extremidad","palma","dedos"] },
+  { es: "ojos", zh: "眼睛", syn: ["vista","mirada","visión"] },
+  { es: "boca", zh: "嘴巴", syn: ["labios","oral"] },
+  { es: "cabeza", zh: "头", syn: ["cráneo","mente","cima"] },
+  { es: "fuego", zh: "火", syn: ["llama","incendio","calor"] },
+  { es: "aire", zh: "空气", syn: ["atmósfera","viento","oxígeno"] },
+  { es: "luz", zh: "光", syn: ["claridad","iluminación","brillo"] },
+  { es: "calor", zh: "热", syn: ["temperatura","bochorno","ardor"] },
+  { es: "frío", zh: "冷", syn: ["temperatura","helado","gélido"] },
+  { es: "caminar", zh: "走路", syn: ["andar","pasear","recorrer"] },
+  { es: "correr", zh: "跑步", syn: ["trotar","acelerar","apresurar"] },
+  { es: "leer", zh: "阅读", syn: ["estudiar","ojear","repasar"] },
+  { es: "escribir", zh: "写", syn: ["redactar","anotar","componer"] },
+  { es: "escuchar", zh: "听", syn: ["oír","atender","prestar atención"] },
+  { es: "mirar", zh: "看", syn: ["observar","contemplar","ver"] },
+  { es: "viajar", zh: "旅行", syn: ["recorrer","turismo","desplazar"] },
+  { es: "comprar", zh: "购买", syn: ["adquirir","obtener","gastar"] },
+  { es: "ayudar", zh: "帮助", syn: ["apoyar","colaborar","asistir","socorrer"] },
+  { es: "llamar", zh: "叫/打电话", syn: ["telefonear","contactar","nombrar"] },
+  { es: "esperar", zh: "等待", syn: ["aguardar","paciencia","confiar"] },
+  { es: "llegar", zh: "到达", syn: ["arribar","alcanzar","venir"] },
+  { es: "salir", zh: "出去", syn: ["partir","marchar","abandonar"] },
+  { es: "entrar", zh: "进入", syn: ["ingresar","acceder","penetrar"] },
+  { es: "feliz", zh: "快乐的", syn: ["alegre","contento","dichoso","satisfecho"] },
+  { es: "triste", zh: "悲伤的", syn: ["apenado","melancólico","deprimido"] },
+  { es: "cansado", zh: "累的", syn: ["agotado","fatigado","exhausto"] },
+  { es: "enfermo", zh: "生病的", syn: ["padecer","débil","mal"] },
+  { es: "fuerte", zh: "强壮的", syn: ["robusto","resistente","sólido","potente"] },
+  { es: "débil", zh: "弱的", syn: ["frágil","endeble","vulnerable"] },
+  { es: "rápido", zh: "快的", syn: ["veloz","ágil","inmediato","ligero"] },
+  { es: "lento", zh: "慢的", syn: ["pausado","tranquilo","tardío"] },
+  { es: "joven", zh: "年轻的", syn: ["juvenil","adolescente","muchacho"] },
+  { es: "inteligente", zh: "聪明的", syn: ["listo","sabio","brillante","capaz"] },
+  { es: "interesante", zh: "有趣的", syn: ["atractivo","curioso","fascinante"] },
+  { es: "aburrido", zh: "无聊的", syn: ["tedioso","monótono","pesado"] },
+  { es: "fácil", zh: "容易的", syn: ["sencillo","simple","cómodo"] },
+  { es: "difícil", zh: "困难的", syn: ["complicado","complejo","duro"] },
+  { es: "importante", zh: "重要的", syn: ["relevante","significativo","crucial"] },
+  { es: "peligroso", zh: "危险的", syn: ["arriesgado","amenazante","inseguro"] },
+
+  // B1
+  { es: "costumbre", zh: "习俗", syn: ["tradición","hábito","rutina"] },
+  { es: "consejo", zh: "建议", syn: ["recomendación","sugerencia","orientación"] },
+  { es: "sueño", zh: "梦想", syn: ["anhelo","aspiración","meta","ilusión"] },
+  { es: "recuerdo", zh: "回忆", syn: ["memoria","remembranza","nostalgia"] },
+  { es: "silencio", zh: "寂静", syn: ["calma","tranquilidad","paz","quietud"] },
+  { es: "paz", zh: "和平", syn: ["tranquilidad","armonía","calma","serenidad"] },
+  { es: "guerra", zh: "战争", syn: ["conflicto","batalla","combate","lucha"] },
+  { es: "noticia", zh: "新闻", syn: ["información","novedad","reportaje"] },
+  { es: "ordenador", zh: "电脑", syn: ["computadora","máquina","dispositivo"] },
+  { es: "red", zh: "网络", syn: ["internet","conexión","sistema"] },
+  { es: "mensaje", zh: "消息", syn: ["comunicación","aviso","nota","recado"] },
+  { es: "suerte", zh: "运气", syn: ["fortuna","destino","azar","casualidad"] },
+  { es: "miedo", zh: "恐惧", syn: ["temor","pánico","terror","susto"] },
+  { es: "alegría", zh: "喜悦", syn: ["felicidad","gozo","dicha","entusiasmo"] },
+  { es: "tristeza", zh: "悲伤", syn: ["pena","melancolía","dolor","pesar"] },
+  { es: "sorpresa", zh: "惊讶", syn: ["asombro","estupor","impacto"] },
+  { es: "confianza", zh: "信任", syn: ["seguridad","fe","certeza","credibilidad"] },
+  { es: "cerebro", zh: "大脑", syn: ["mente","intelecto","pensamiento"] },
+  { es: "piel", zh: "皮肤", syn: ["epidermis","cutis","superficie"] },
+  { es: "sangre", zh: "血", syn: ["fluido","vida","herida"] },
+  { es: "respirar", zh: "呼吸", syn: ["inhalar","exhalar","aire"] },
+  { es: "soñar", zh: "做梦", syn: ["imaginar","desear","ilusión"] },
+  { es: "recordar", zh: "记住", syn: ["memorizar","rememorar","evocar"] },
+  { es: "olvidar", zh: "忘记", syn: ["ignorar","descuidar","omitir"] },
+  { es: "entender", zh: "理解", syn: ["comprender","asimilar","captar","saber"] },
+  { es: "aprender", zh: "学习", syn: ["estudiar","formarse","educarse"] },
+  { es: "enseñar", zh: "教", syn: ["educar","instruir","formar","explicar"] },
+  { es: "conocer", zh: "认识", syn: ["saber","reconocer","familiarizarse","descubrir"] },
+  { es: "creer", zh: "相信", syn: ["pensar","suponer","confiar","opinar"] },
+  { es: "sentir", zh: "感觉", syn: ["percibir","experimentar","padecer","notar"] },
+  { es: "cambiar", zh: "改变", syn: ["modificar","transformar","alterar","mudar"] },
+  { es: "mejorar", zh: "改善", syn: ["perfeccionar","progresar","avanzar","optimizar"] },
+  { es: "ganar", zh: "赢/赚", syn: ["vencer","triunfar","obtener","conquistar"] },
+  { es: "perder", zh: "失去", syn: ["extraviar","fracasar","desperdiciar"] },
+  { es: "cuidar", zh: "照顾", syn: ["atender","proteger","velar","mantener"] },
+  { es: "proteger", zh: "保护", syn: ["defender","resguardar","amparar","cuidar"] },
+  { es: "elegir", zh: "选择", syn: ["escoger","seleccionar","optar","decidir"] },
+  { es: "conseguir", zh: "获得", syn: ["obtener","lograr","alcanzar","adquirir"] },
+
+  // B2
+  { es: "desarrollo", zh: "发展", syn: ["crecimiento","evolución","progreso","avance"] },
+  { es: "investigación", zh: "研究", syn: ["estudio","análisis","indagación"] },
+  { es: "conocimiento", zh: "知识", syn: ["sabiduría","ciencia","cultura","erudición"] },
+  { es: "experiencia", zh: "经验", syn: ["vivencia","práctica","trayectoria"] },
+  { es: "habilidad", zh: "技能", syn: ["destreza","capacidad","talento","competencia"] },
+  { es: "esfuerzo", zh: "努力", syn: ["empeño","dedicación","trabajo","afán"] },
+  { es: "fracaso", zh: "失败", syn: ["derrota","error","pérdida"] },
+  { es: "logro", zh: "成就", syn: ["éxito","triunfo","conquista","resultado"] },
+  { es: "objetivo", zh: "目标", syn: ["meta","propósito","fin","finalidad"] },
+  { es: "solución", zh: "解决方案", syn: ["respuesta","remedio","arreglo","salida"] },
+  { es: "problema", zh: "问题", syn: ["dificultad","conflicto","desafío","cuestión"] },
+  { es: "ventaja", zh: "优势", syn: ["beneficio","provecho","superioridad"] },
+  { es: "desventaja", zh: "劣势", syn: ["inconveniente","perjuicio","debilidad"] },
+  { es: "causa", zh: "原因", syn: ["motivo","razón","origen","factor"] },
+  { es: "consecuencia", zh: "后果", syn: ["resultado","efecto","impacto","secuela"] },
+  { es: "derecho", zh: "权利", syn: ["justicia","ley","legalidad","garantía"] },
+  { es: "justicia", zh: "正义", syn: ["equidad","imparcialidad","derecho","legalidad"] },
+  { es: "libertad", zh: "自由", syn: ["independencia","autonomía","libre","soberanía"] },
+  { es: "igualdad", zh: "平等", syn: ["equidad","paridad","justicia"] },
+  { es: "sociedad", zh: "社会", syn: ["comunidad","población","colectividad","pueblo"] },
+  { es: "gobierno", zh: "政府", syn: ["autoridad","estado","administración","régimen"] },
+  { es: "economía", zh: "经济", syn: ["finanzas","comercio","mercado","recursos"] },
+  { es: "empresa", zh: "公司", syn: ["compañía","negocio","entidad","firma"] },
+  { es: "medio ambiente", zh: "环境", syn: ["naturaleza","entorno","ecosistema","ecología"] },
+  { es: "naturaleza", zh: "自然", syn: ["entorno","medio","mundo","universo"] },
+  { es: "sentimiento", zh: "情感", syn: ["emoción","afecto","pasión","sensación"] },
+  { es: "pensamiento", zh: "思想", syn: ["idea","reflexión","mente","filosofía"] },
+  { es: "actitud", zh: "态度", syn: ["comportamiento","disposición","postura","conducta"] },
+  { es: "relación", zh: "关系", syn: ["vínculo","conexión","lazo","interacción"] },
+  { es: "comunicación", zh: "交流", syn: ["diálogo","expresión","intercambio","contacto"] },
+  { es: "expresión", zh: "表达", syn: ["manifestación","exteriorización","declaración"] },
+  { es: "influencia", zh: "影响", syn: ["impacto","efecto","poder","repercusión"] },
+  { es: "decisión", zh: "决定", syn: ["determinación","resolución","elección","fallo"] },
+  { es: "opinión", zh: "意见", syn: ["parecer","juicio","criterio","punto de vista"] },
+  { es: "necesario", zh: "必要的", syn: ["imprescindible","esencial","obligatorio","vital"] },
+  { es: "posible", zh: "可能的", syn: ["factible","viable","probable","realizable"] },
+  { es: "imposible", zh: "不可能的", syn: ["inviable","irrealizable","utópico"] },
+  { es: "suficiente", zh: "足够的", syn: ["bastante","adecuado","satisfactorio"] },
+  { es: "responsable", zh: "负责的", syn: ["encargado","cumplidor","consciente"] },
+  { es: "independiente", zh: "独立的", syn: ["autónomo","libre","soberano","separado"] },
+  { es: "constante", zh: "持续的", syn: ["continuo","permanente","persistente","incesante"] },
+  { es: "evidente", zh: "明显的", syn: ["claro","obvio","manifiesto","notorio"] },
+  { es: "demostrar", zh: "证明", syn: ["probar","comprobar","evidenciar","verificar"] },
+  { es: "depender", zh: "依赖", syn: ["necesitar","supeditar","vincular","condicionar"] },
+  { es: "contribuir", zh: "贡献", syn: ["aportar","colaborar","ayudar","participar"] },
+  { es: "resolver", zh: "解决", syn: ["solucionar","arreglar","zanjar","liquidar"] },
+  { es: "superar", zh: "克服", syn: ["vencer","sobrepasar","dominar","triunfar"] },
+  { es: "reconocer", zh: "承认", syn: ["admitir","aceptar","identificar","confesar"] },
+  { es: "compartir", zh: "分享", syn: ["repartir","distribuir","dividir","participar"] }
+];
+
+// ============ 构建近义词索引 ============
+const synonymIndex = new Map();
+
+vocabulary.forEach(w => {
+  if (!w.syn) return;
+  w.syn.forEach(s => {
+    if (!synonymIndex.has(s)) synonymIndex.set(s, []);
+    synonymIndex.get(s).push(w.es);
+  });
+});
+
+// 为每个词计算可显示的同义词卡片（4个以内，排除自身）
+function getCardSynonyms(word) {
+  if (!word.syn || !word.syn.length) return [];
+  const seen = new Set();
+  seen.add(word.es.toLowerCase());
+  const result = [];
+  for (const key of word.syn) {
+    const list = synonymIndex.get(key) || [];
+    for (const es of list) {
+      const lower = es.toLowerCase();
+      if (!seen.has(lower)) {
+        seen.add(lower);
+        const found = vocabulary.find(v => v.es.toLowerCase() === lower);
+        if (found) result.push(found);
+        if (result.length >= 4) return result;
+      }
+    }
+  }
+  return result;
+}
+
+// ============ DOM ============
+const grid = document.getElementById("cardGrid");
+const searchInput = document.getElementById("searchInput");
+const btnSearch = document.getElementById("btnSearch");
+const searchResult = document.getElementById("searchResult");
+
+// ============ 语言检测 ============
+function hasChinese(text) {
+  return /[一-鿿]/.test(text);
+}
+
+// ============ 发音 (Web Speech API) ============
+function speak(word) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = "es-ES";
+  u.rate = 0.8;
+  const voices = speechSynthesis.getVoices();
+  const esVoice = voices.find(v => v.lang.startsWith("es"));
+  if (esVoice) u.voice = esVoice;
+  speechSynthesis.speak(u);
+}
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+}
+
+// ============ 翻译 API (LibreTranslate - 免费 & 快速) ============
+async function translate(text, from, to) {
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    const res = await fetch("https://translate.argosopentech.com/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ q: text, source: from, target: to, format: "text" }),
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+    if (!res.ok) throw new Error("API error");
+    const data = await res.json();
+    return data.translatedText?.trim() || null;
+  } catch {
+    // Fallback to MyMemory
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`);
+      const data = await res.json();
+      if (data.responseStatus === 200 && data.responseData?.translatedText) {
+        return data.responseData.translatedText.trim();
+      }
+    } catch {}
+    return null;
+  }
+}
+
+// ============ 每日词汇 (API + localStorage) ============
+function getTodayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getDailyCache() {
+  try {
+    const raw = localStorage.getItem("daily_" + getTodayKey());
+    if (raw) return JSON.parse(raw);
+  } catch {}
+  return null;
+}
+
+function setDailyCache(words) {
+  try {
+    // 清理旧缓存
+    Object.keys(localStorage).forEach(k => { if (k.startsWith("daily_")) localStorage.removeItem(k); });
+    localStorage.setItem("daily_" + getTodayKey(), JSON.stringify(words));
+  } catch {}
+}
+
+async function fetchDailyWords() {
+  const cached = getDailyCache();
+  if (cached && cached.length >= 12) return cached;
+
+  try {
+    const res = await fetch("https://random-word-api.herokuapp.com/word?lang=es&number=30");
+    if (!res.ok) throw new Error("API down");
+    const words = await res.json();
+
+    // 批量翻译 (并发)
+    const batch = words.slice(0, 20);
+    const results = await Promise.all(
+      batch.map(async (w) => {
+        const zh = await translate(w, "es", "zh");
+        return zh ? { es: w, zh, syn: [] } : null;
+      })
+    );
+    const valid = results.filter(Boolean);
+    if (valid.length >= 10) {
+      setDailyCache(valid);
+      return valid;
+    }
+  } catch {}
+
+  // Fallback: 词库随机选
+  const shuffled = [...vocabulary].sort(() => Math.random() - 0.5);
+  const picks = shuffled.slice(0, 20).map(w => ({ es: w.es, zh: w.zh, syn: w.syn }));
+  setDailyCache(picks);
+  return picks;
+}
+
+// ============ 渲染 ============
+function escapeHTML(str) {
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function renderCard(word, opts = {}) {
+  const div = document.createElement("div");
+  div.className = "card" + (opts.highlight ? " highlight" : "");
+
+  const syns = getCardSynonyms(word);
+  const synsHTML = syns.length
+    ? `<div class="syns">${syns.map(s => `<span>${escapeHTML(s.es)}</span>`).join("")}</div>`
+    : '<div class="syns"></div>';
+
+  div.innerHTML = `
+    <div class="es">${escapeHTML(word.es)}</div>
+    <div class="zh">${escapeHTML(word.zh)}</div>
+    ${synsHTML}
+    <button class="speak" title="发音">&#x1F50A;</button>
+  `;
+
+  div.querySelector(".speak").addEventListener("click", (e) => {
+    e.stopPropagation();
+    speak(word.es);
+  });
+
+  return div;
+}
+
+function renderGrid(container, words) {
+  container.innerHTML = "";
+  words.forEach(w => container.appendChild(renderCard(w)));
+}
+
+// ============ 搜索 ============
+async function doSearch() {
+  const query = searchInput.value.trim();
+  if (!query) { searchResult.innerHTML = ""; return; }
+
+  searchResult.innerHTML = '<div class="loading">翻译中...</div>';
+  const dir = hasChinese(query) ? "zh-es" : "es-zh";
+  const from = dir === "es-zh" ? "es" : "zh";
+  const to = dir === "es-zh" ? "zh" : "es";
+
+  const translated = await translate(query, from, to);
+
+  if (!translated) {
+    searchResult.innerHTML = '<div class="loading">未找到翻译</div>';
+    setTimeout(() => { searchResult.innerHTML = ""; }, 2000);
+    return;
+  }
+
+  const word = {
+    es: dir === "es-zh" ? query : translated,
+    zh: dir === "es-zh" ? translated : query,
+    syn: []
+  };
+
+  // 尝试匹配词库中的同义词数据
+  const match = vocabulary.find(v => v.es.toLowerCase() === word.es.toLowerCase());
+  if (match) word.syn = match.syn;
+
+  searchResult.innerHTML = "";
+  searchResult.appendChild(renderCard(word, { highlight: true }));
+
+  // 如果不在词库中，加入网格
+  if (!match) {
+    vocabulary.unshift(word);
+    renderGrid(grid, vocabulary);
+  }
+}
+
+btnSearch.addEventListener("click", doSearch);
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") doSearch();
+});
+
+// ============ 启动 ============
+(async function init() {
+  const daily = await fetchDailyWords();
+  // 合并：今日词汇 + 词库（去重）
+  const seen = new Set(daily.map(w => w.es.toLowerCase()));
+  const vocabOnly = vocabulary.filter(w => !seen.has(w.es.toLowerCase()));
+  const merged = [...daily, ...vocabOnly];
+  renderGrid(grid, merged);
+})();
+</script>
+
+</body>
+</html>
