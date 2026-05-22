@@ -11,6 +11,7 @@
   --text: #4a4a4a;
   --text-light: #8a8a8a;
   --accent: #7d9b76;
+  --accent-dim: #a8bfa3;
   --border: #e8e4df;
 }
 
@@ -23,11 +24,20 @@ body {
   min-height: 100vh;
 }
 
-.container { max-width: 960px; margin: 0 auto; padding: 40px 24px 60px; }
+.container { max-width: 960px; margin: 0 auto; padding: 32px 24px 60px; }
 
-.header { text-align: center; margin-bottom: 28px; }
-.header h1 { font-size: 1.3rem; font-weight: 500; color: var(--accent); letter-spacing: .06em; }
-
+/* ---- filter bar ---- */
+.filter-bar {
+  display: flex; gap: 6px; justify-content: center; margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 5px 16px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text-light); font-size: .78rem;
+  cursor: pointer; transition: all .2s; font-family: inherit;
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+.filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 .search-wrap {
   display: flex; gap: 6px; max-width: 460px; margin: 0 auto 32px;
   background: var(--card); border-radius: 26px; padding: 5px 5px 5px 18px;
@@ -52,59 +62,167 @@ body {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 14px;
 }
 
+/* ---- card flip ---- */
 .card {
-  background: var(--card); border-radius: 14px; padding: 18px 14px 14px;
+  perspective: 700px;
+  min-height: 160px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.card.highlight .card-inner { border: 1.5px solid var(--accent); }
+
+.card-inner {
+  position: relative; width: 100%; height: 100%;
+  transition: transform .45s ease;
+  transform-style: preserve-3d;
+  background: var(--card); border-radius: 14px;
   box-shadow: 0 1px 3px rgba(0,0,0,.03);
-  transition: all .25s ease;
+  min-height: 160px;
+}
+.card:hover .card-inner { box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+
+.card.flipped .card-inner { transform: rotateY(180deg); }
+
+.card-front, .card-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   display: flex; flex-direction: column; align-items: center;
-  text-align: center; min-height: 120px;
+  padding: 16px 12px 12px;
+  border-radius: 14px;
+  overflow-y: auto;
 }
-.card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.06); transform: translateY(-1px); }
-.card.highlight { border: 1.5px solid var(--accent); background: #f9fbf8; }
+.card-front { z-index: 2; justify-content: center; }
+.card-back { transform: rotateY(180deg); justify-content: flex-start; }
 
-.card .es {
-  font-size: 1.2rem; font-weight: 500; color: #3a3a3a;
-  line-height: 1.4; word-break: break-word;
+.card-front .es {
+  font-size: 1.25rem; font-weight: 600; color: #3a3a3a;
+  line-height: 1.3; word-break: break-word;
 }
-.card .zh { font-size: .82rem; color: var(--text-light); margin-top: 4px; }
+.card-front .article {
+  font-size: .7rem; font-weight: 400; color: var(--accent);
+  margin-right: 2px; font-style: italic;
+}
+.card-front .zh {
+  font-size: .85rem; color: var(--text-light); margin-top: 6px;
+  line-height: 1.3;
+}
+.card-front .meta-row {
+  display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; justify-content: center;
+}
+.card-front .level-badge {
+  font-size: .6rem; color: var(--accent);
+  background: #eef5ec; padding: 2px 8px; border-radius: 6px;
+  text-transform: uppercase; letter-spacing: .04em;
+}
+.card-front .type-badge {
+  font-size: .6rem; color: #a0906b;
+  background: #fdf6ee; padding: 2px 8px; border-radius: 6px;
+}
 
-.card .syns {
-  margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px;
-  justify-content: center; min-height: 22px;
+.card-back .back-section {
+  width: 100%; margin-bottom: 8px;
 }
-.card .syns span {
-  font-size: .68rem; background: #f3f1ed; color: #9a9a9a;
-  padding: 2px 8px; border-radius: 8px; white-space: nowrap;
+.card-back .back-label {
+  font-size: .58rem; color: #bbb; text-transform: uppercase; letter-spacing: .06em;
+  margin-bottom: 4px; text-align: center;
+}
+.card-back .back-zh {
+  font-size: .88rem; color: var(--text); text-align: center; margin-bottom: 2px;
+}
+.card-back .example {
+  font-size: .62rem; color: #777; line-height: 1.35;
+  text-align: center; font-style: italic;
+  padding: 0 2px;
 }
 
-.card .speak {
-  margin-top: auto; padding-top: 8px;
-  width: 30px; height: 30px; border-radius: 50%;
+/* ---- conjugation table ---- */
+.conj-table {
+  width: 100%; font-size: .65rem; border-collapse: collapse;
+}
+.conj-table td {
+  padding: 2px 6px; vertical-align: middle;
+}
+.conj-table .pron {
+  text-align: right; color: var(--text-light); font-weight: 400;
+  width: 45%; padding-right: 6px;
+}
+.conj-table .form {
+  text-align: left; color: #3a3a3a; font-weight: 500;
+  width: 55%;
+}
+
+.card-back .syns {
+  margin-top: 6px; display: flex; flex-wrap: wrap; gap: 3px;
+  justify-content: center;
+}
+.card-back .syns span {
+  font-size: .62rem; background: #f3f1ed; color: #9a9a9a;
+  padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+}
+
+/* ---- speak button ---- */
+.speak {
+  margin-top: 10px;
+  width: 28px; height: 28px; border-radius: 50%;
   border: 1px solid var(--border); background: transparent;
-  cursor: pointer; font-size: .8rem; transition: all .2s;
+  cursor: pointer; font-size: .75rem; transition: all .2s;
   display: flex; align-items: center; justify-content: center; color: var(--accent);
+  flex-shrink: 0;
 }
-.card .speak:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.speak:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
 .loading { text-align: center; padding: 16px; color: var(--text-light); font-size: .8rem; }
-.footer { text-align: center; margin-top: 40px; font-size: .68rem; color: #d5d2cc; }
+.empty-state { text-align: center; padding: 40px; color: #d0ccc6; font-size: .85rem; }
+
+/* ---- footer & download ---- */
+.footer-wrap { text-align: center; margin-top: 40px; }
+.btn-load-more {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 28px; border-radius: 22px; border: 1px solid var(--accent);
+  background: var(--card); color: var(--accent); font-size: .82rem;
+  cursor: pointer; transition: all .2s; font-family: inherit;
+  margin-bottom: 14px;
+}
+.btn-load-more:hover { background: var(--accent); color: #fff; }
+.btn-load-more:disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+.btn-download {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 20px; border-radius: 20px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text-light); font-size: .78rem;
+  cursor: pointer; transition: all .2s; font-family: inherit;
+  margin-bottom: 12px;
+}
+.btn-download:hover { border-color: var(--accent); color: var(--accent); }
+.footer { font-size: .65rem; color: #d5d2cc; }
 
 @media (max-width: 600px) {
-  .container { padding: 24px 12px 40px; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-  .card { padding: 14px 10px 10px; min-height: 105px; }
-  .card .es { font-size: 1.05rem; }
+  .container { padding: 20px 10px 40px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .card { min-height: 150px; }
+  .card-inner { min-height: 150px; }
+  .card-front, .card-back { padding: 12px 8px 8px; }
+  .card-front .es { font-size: 1.1rem; }
+  .card-front .zh { font-size: .8rem; }
+  .conj-table { font-size: .6rem; }
 }
 </style>
 </head>
 <body>
 
 <div class="container">
-  <div class="header"><h1>Vocabulario</h1></div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-level="all">Todos</button>
+    <button class="filter-btn" data-level="a1">A1</button>
+    <button class="filter-btn" data-level="a2">A2</button>
+    <button class="filter-btn" data-level="b1">B1</button>
+    <button class="filter-btn" data-level="b2">B2</button>
+  </div>
 
   <div class="search-wrap">
     <input type="text" id="searchInput" placeholder="输入西语或中文，自动翻译..." autocomplete="off">
@@ -113,245 +231,250 @@ body {
 
   <div id="searchResult"></div>
   <div class="grid" id="cardGrid"></div>
-  <div class="footer">每日更新 &middot; 点击 &#x1F50A; 听发音</div>
+  <div class="footer-wrap">
+    <button class="btn-load-more" id="btnLoadMore">+ 加载更多词汇</button>
+    <br>
+    <button class="btn-download" id="btnDownload">&#x2B07; 下载当前页词汇 (CSV)</button>
+    <div class="footer">每日更新 &middot; 点击卡片翻转 &middot; 点击 &#x1F50A; 听发音</div>
+  </div>
 </div>
 
 <script>
 // ============ 词库 (A1–B2, 含近义词组) ============
 const vocabulary = [
   // A1
-  { es: "hola", zh: "你好", syn: ["saludo"] },
-  { es: "adiós", zh: "再见", syn: ["despedida"] },
-  { es: "buenos días", zh: "早上好", syn: ["saludo"] },
-  { es: "buenas noches", zh: "晚安", syn: ["despedida"] },
-  { es: "gracias", zh: "谢谢", syn: ["agradecimiento"] },
-  { es: "por favor", zh: "请", syn: ["cortesía"] },
-  { es: "de nada", zh: "不客气", syn: ["cortesía"] },
-  { es: "lo siento", zh: "对不起", syn: ["disculpa"] },
-  { es: "perdón", zh: "抱歉", syn: ["disculpa"] },
-  { es: "sí", zh: "是", syn: ["afirmación"] },
-  { es: "no", zh: "不", syn: ["negación"] },
-  { es: "nombre", zh: "名字", syn: ["identidad"] },
-  { es: "amigo", zh: "朋友", syn: ["compañero","colega"] },
-  { es: "familia", zh: "家庭", syn: ["hogar","parentesco"] },
-  { es: "casa", zh: "家", syn: ["hogar","vivienda","residencia"] },
-  { es: "escuela", zh: "学校", syn: ["colegio","instituto"] },
-  { es: "trabajo", zh: "工作", syn: ["empleo","oficio","labor"] },
-  { es: "agua", zh: "水", syn: ["líquido"] },
-  { es: "comida", zh: "食物", syn: ["alimento","nutrición"] },
-  { es: "pan", zh: "面包", syn: ["alimento"] },
-  { es: "leche", zh: "牛奶", syn: ["bebida","lácteo"] },
-  { es: "café", zh: "咖啡", syn: ["bebida","infusión"] },
-  { es: "grande", zh: "大的", syn: ["enorme","amplio","extenso"] },
-  { es: "pequeño", zh: "小的", syn: ["chico","diminuto","mínimo"] },
-  { es: "bueno", zh: "好的", syn: ["excelente","positivo","favorable"] },
-  { es: "malo", zh: "坏的", syn: ["negativo","pésimo","dañino"] },
-  { es: "bonito", zh: "漂亮的", syn: ["hermoso","bello","lindo","guapo"] },
-  { es: "nuevo", zh: "新的", syn: ["reciente","moderno","fresco"] },
-  { es: "viejo", zh: "老的", syn: ["antiguo","anciano","añejo"] },
-  { es: "blanco", zh: "白色的", syn: ["claro","pálido"] },
-  { es: "negro", zh: "黑色的", syn: ["oscuro","sombrío"] },
-  { es: "rojo", zh: "红色的", syn: ["colorado","carmesí"] },
-  { es: "azul", zh: "蓝色的", syn: ["celeste","azulado"] },
-  { es: "verde", zh: "绿色的", syn: ["esmeralda","verdoso"] },
-  { es: "hombre", zh: "男人", syn: ["varón","caballero","señor"] },
-  { es: "mujer", zh: "女人", syn: ["dama","señora","fémina"] },
-  { es: "niño", zh: "孩子", syn: ["chico","pequeño","infante"] },
-  { es: "padre", zh: "父亲", syn: ["papá","progenitor"] },
-  { es: "madre", zh: "母亲", syn: ["mamá","progenitora"] },
-  { es: "hermano", zh: "兄弟", syn: ["familiar","pariente"] },
-  { es: "hermana", zh: "姐妹", syn: ["familiar","pariente"] },
-  { es: "hijo", zh: "儿子", syn: ["descendiente"] },
-  { es: "hija", zh: "女儿", syn: ["descendiente"] },
-  { es: "perro", zh: "狗", syn: ["can","animal","mascota"] },
-  { es: "gato", zh: "猫", syn: ["felino","animal","mascota"] },
-  { es: "mesa", zh: "桌子", syn: ["mueble","escritorio"] },
-  { es: "silla", zh: "椅子", syn: ["asiento","mueble"] },
-  { es: "puerta", zh: "门", syn: ["entrada","acceso","portón"] },
-  { es: "ventana", zh: "窗户", syn: ["abertura","cristal"] },
-  { es: "cama", zh: "床", syn: ["lecho","mueble","descanso"] },
-  { es: "ciudad", zh: "城市", syn: ["urbe","población","metrópolis"] },
-  { es: "país", zh: "国家", syn: ["nación","estado","patria"] },
-  { es: "dinero", zh: "钱", syn: ["efectivo","moneda","capital"] },
-  { es: "tiempo", zh: "时间", syn: ["momento","período","época"] },
-  { es: "día", zh: "白天", syn: ["jornada","fecha"] },
-  { es: "noche", zh: "夜晚", syn: ["oscuridad","madrugada","anochecer"] },
-  { es: "mañana", zh: "明天", syn: ["futuro","amanecer"] },
-  { es: "hoy", zh: "今天", syn: ["presente","actualidad"] },
-  { es: "ayer", zh: "昨天", syn: ["pasado","anterior"] },
-  { es: "siempre", zh: "永远", syn: ["eterno","permanente","constante"] },
-  { es: "nunca", zh: "从不", syn: ["jamás","ninguna"] },
-  { es: "mucho", zh: "很多", syn: ["bastante","abundante","numeroso"] },
-  { es: "poco", zh: "很少", syn: ["escaso","mínimo","limitado"] },
-  { es: "muy", zh: "非常", syn: ["extremadamente","sumamente"] },
-  { es: "aquí", zh: "这里", syn: ["acá","presente"] },
-  { es: "allí", zh: "那里", syn: ["allá","lejos"] },
-  { es: "ser", zh: "是(本质)", syn: ["existir","pertenecer"] },
-  { es: "estar", zh: "在(状态)", syn: ["encontrarse","ubicarse","permanecer"] },
-  { es: "tener", zh: "有", syn: ["poseer","contar","disponer"] },
-  { es: "hacer", zh: "做", syn: ["realizar","elaborar","crear"] },
-  { es: "ir", zh: "去", syn: ["marchar","dirigirse","acudir"] },
-  { es: "comer", zh: "吃", syn: ["ingerir","alimentarse","cenar"] },
-  { es: "beber", zh: "喝", syn: ["tomar","ingerir"] },
-  { es: "hablar", zh: "说话", syn: ["conversar","dialogar","comunicar"] },
-  { es: "vivir", zh: "生活", syn: ["residir","habitar","existir"] },
-  { es: "querer", zh: "想要", syn: ["desear","anhelar","amar"] },
-  { es: "poder", zh: "能够", syn: ["lograr","conseguir","capacidad"] },
+  { es: "hola", zh: "你好", syn: ["saludo"], level: "a1" },
+  { es: "adiós", zh: "再见", syn: ["despedida"], level: "a1" },
+  { es: "buenos días", zh: "早上好", syn: ["saludo"], level: "a1" },
+  { es: "buenas noches", zh: "晚安", syn: ["despedida"], level: "a1" },
+  { es: "gracias", zh: "谢谢", syn: ["agradecimiento"], level: "a1" },
+  { es: "por favor", zh: "请", syn: ["cortesía"], level: "a1" },
+  { es: "de nada", zh: "不客气", syn: ["cortesía"], level: "a1" },
+  { es: "lo siento", zh: "对不起", syn: ["disculpa"], level: "a1" },
+  { es: "perdón", zh: "抱歉", syn: ["disculpa"], level: "a1" },
+  { es: "sí", zh: "是", syn: ["afirmación"], level: "a1" },
+  { es: "no", zh: "不", syn: ["negación"], level: "a1" },
+  { es: "nombre", zh: "名字", syn: ["identidad"], level: "a1" },
+  { es: "amigo", zh: "朋友", syn: ["compañero","colega"], level: "a1" },
+  { es: "familia", zh: "家庭", syn: ["hogar","parentesco"], level: "a1" },
+  { es: "casa", zh: "家", syn: ["hogar","vivienda","residencia"], level: "a1" },
+  { es: "escuela", zh: "学校", syn: ["colegio","instituto"], level: "a1" },
+  { es: "trabajo", zh: "工作", syn: ["empleo","oficio","labor"], level: "a1" },
+  { es: "agua", zh: "水", syn: ["líquido"], level: "a1" },
+  { es: "comida", zh: "食物", syn: ["alimento","nutrición"], level: "a1" },
+  { es: "pan", zh: "面包", syn: ["alimento"], level: "a1" },
+  { es: "leche", zh: "牛奶", syn: ["bebida","lácteo"], level: "a1" },
+  { es: "café", zh: "咖啡", syn: ["bebida","infusión"], level: "a1" },
+  { es: "grande", zh: "大的", syn: ["enorme","amplio","extenso"], level: "a1" },
+  { es: "pequeño", zh: "小的", syn: ["chico","diminuto","mínimo"], level: "a1" },
+  { es: "bueno", zh: "好的", syn: ["excelente","positivo","favorable"], level: "a1" },
+  { es: "malo", zh: "坏的", syn: ["negativo","pésimo","dañino"], level: "a1" },
+  { es: "bonito", zh: "漂亮的", syn: ["hermoso","bello","lindo","guapo"], level: "a1" },
+  { es: "nuevo", zh: "新的", syn: ["reciente","moderno","fresco"], level: "a1" },
+  { es: "viejo", zh: "老的", syn: ["antiguo","anciano","añejo"], level: "a1" },
+  { es: "blanco", zh: "白色的", syn: ["claro","pálido"], level: "a1" },
+  { es: "negro", zh: "黑色的", syn: ["oscuro","sombrío"], level: "a1" },
+  { es: "rojo", zh: "红色的", syn: ["colorado","carmesí"], level: "a1" },
+  { es: "azul", zh: "蓝色的", syn: ["celeste","azulado"], level: "a1" },
+  { es: "verde", zh: "绿色的", syn: ["esmeralda","verdoso"], level: "a1" },
+  { es: "hombre", zh: "男人", syn: ["varón","caballero","señor"], level: "a1" },
+  { es: "mujer", zh: "女人", syn: ["dama","señora","fémina"], level: "a1" },
+  { es: "niño", zh: "孩子", syn: ["chico","pequeño","infante"], level: "a1" },
+  { es: "padre", zh: "父亲", syn: ["papá","progenitor"], level: "a1" },
+  { es: "madre", zh: "母亲", syn: ["mamá","progenitora"], level: "a1" },
+  { es: "hermano", zh: "兄弟", syn: ["familiar","pariente"], level: "a1" },
+  { es: "hermana", zh: "姐妹", syn: ["familiar","pariente"], level: "a1" },
+  { es: "hijo", zh: "儿子", syn: ["descendiente"], level: "a1" },
+  { es: "hija", zh: "女儿", syn: ["descendiente"], level: "a1" },
+  { es: "perro", zh: "狗", syn: ["can","animal","mascota"], level: "a1" },
+  { es: "gato", zh: "猫", syn: ["felino","animal","mascota"], level: "a1" },
+  { es: "mesa", zh: "桌子", syn: ["mueble","escritorio"], level: "a1" },
+  { es: "silla", zh: "椅子", syn: ["asiento","mueble"], level: "a1" },
+  { es: "puerta", zh: "门", syn: ["entrada","acceso","portón"], level: "a1" },
+  { es: "ventana", zh: "窗户", syn: ["abertura","cristal"], level: "a1" },
+  { es: "cama", zh: "床", syn: ["lecho","mueble","descanso"], level: "a1" },
+  { es: "ciudad", zh: "城市", syn: ["urbe","población","metrópolis"], level: "a1" },
+  { es: "país", zh: "国家", syn: ["nación","estado","patria"], level: "a1" },
+  { es: "dinero", zh: "钱", syn: ["efectivo","moneda","capital"], level: "a1" },
+  { es: "tiempo", zh: "时间", syn: ["momento","período","época"], level: "a1" },
+  { es: "día", zh: "白天", syn: ["jornada","fecha"], level: "a1" },
+  { es: "noche", zh: "夜晚", syn: ["oscuridad","madrugada","anochecer"], level: "a1" },
+  { es: "mañana", zh: "明天", syn: ["futuro","amanecer"], level: "a1" },
+  { es: "hoy", zh: "今天", syn: ["presente","actualidad"], level: "a1" },
+  { es: "ayer", zh: "昨天", syn: ["pasado","anterior"], level: "a1" },
+  { es: "siempre", zh: "永远", syn: ["eterno","permanente","constante"], level: "a1" },
+  { es: "nunca", zh: "从不", syn: ["jamás","ninguna"], level: "a1" },
+  { es: "mucho", zh: "很多", syn: ["bastante","abundante","numeroso"], level: "a1" },
+  { es: "poco", zh: "很少", syn: ["escaso","mínimo","limitado"], level: "a1" },
+  { es: "muy", zh: "非常", syn: ["extremadamente","sumamente"], level: "a1" },
+  { es: "aquí", zh: "这里", syn: ["acá","presente"], level: "a1" },
+  { es: "allí", zh: "那里", syn: ["allá","lejos"], level: "a1" },
+  { es: "ser", zh: "是(本质)", syn: ["existir","pertenecer"], level: "a1" },
+  { es: "estar", zh: "在(状态)", syn: ["encontrarse","ubicarse","permanecer"], level: "a1" },
+  { es: "tener", zh: "有", syn: ["poseer","contar","disponer"], level: "a1" },
+  { es: "hacer", zh: "做", syn: ["realizar","elaborar","crear"], level: "a1" },
+  { es: "ir", zh: "去", syn: ["marchar","dirigirse","acudir"], level: "a1" },
+  { es: "comer", zh: "吃", syn: ["ingerir","alimentarse","cenar"], level: "a1" },
+  { es: "beber", zh: "喝", syn: ["tomar","ingerir"], level: "a1" },
+  { es: "hablar", zh: "说话", syn: ["conversar","dialogar","comunicar"], level: "a1" },
+  { es: "vivir", zh: "生活", syn: ["residir","habitar","existir"], level: "a1" },
+  { es: "querer", zh: "想要", syn: ["desear","anhelar","amar"], level: "a1" },
+  { es: "poder", zh: "能够", syn: ["lograr","conseguir","capacidad"], level: "a1" },
 
   // A2
-  { es: "cocina", zh: "厨房", syn: ["estancia","habitación"] },
-  { es: "baño", zh: "浴室", syn: ["aseo","ducha","lavabo"] },
-  { es: "jardín", zh: "花园", syn: ["parque","patio","huerto"] },
-  { es: "llave", zh: "钥匙", syn: ["acceso","apertura"] },
-  { es: "reloj", zh: "钟表", syn: ["hora","cronómetro","tiempo"] },
-  { es: "gafas", zh: "眼镜", syn: ["lentes","anteojos"] },
-  { es: "ropa", zh: "衣服", syn: ["vestimenta","prenda","atuendo"] },
-  { es: "zapato", zh: "鞋子", syn: ["calzado","sandalia","bota"] },
-  { es: "sol", zh: "太阳", syn: ["astro","estrella","luz"] },
-  { es: "luna", zh: "月亮", syn: ["astro","satélite","noche"] },
-  { es: "estrella", zh: "星星", syn: ["astro","cuerpo celeste"] },
-  { es: "mar", zh: "海", syn: ["océano","agua","costa"] },
-  { es: "montaña", zh: "山", syn: ["monte","cerro","cumbre","sierra"] },
-  { es: "río", zh: "河流", syn: ["arroyo","caudal","torrente"] },
-  { es: "bosque", zh: "森林", syn: ["selva","arboleda","naturaleza"] },
-  { es: "playa", zh: "海滩", syn: ["costa","orilla","arena","litoral"] },
-  { es: "flor", zh: "花", syn: ["planta","pétalo","rosa"] },
-  { es: "árbol", zh: "树", syn: ["planta","arbusto","naturaleza"] },
-  { es: "pájaro", zh: "鸟", syn: ["ave","animal","volador"] },
-  { es: "pescado", zh: "鱼", syn: ["pez","animal","marino"] },
-  { es: "caballo", zh: "马", syn: ["animal","equino","corcel"] },
-  { es: "corazón", zh: "心", syn: ["órgano","sentimiento","centro"] },
-  { es: "cuerpo", zh: "身体", syn: ["organismo","físico","figura"] },
-  { es: "mano", zh: "手", syn: ["extremidad","palma","dedos"] },
-  { es: "ojos", zh: "眼睛", syn: ["vista","mirada","visión"] },
-  { es: "boca", zh: "嘴巴", syn: ["labios","oral"] },
-  { es: "cabeza", zh: "头", syn: ["cráneo","mente","cima"] },
-  { es: "fuego", zh: "火", syn: ["llama","incendio","calor"] },
-  { es: "aire", zh: "空气", syn: ["atmósfera","viento","oxígeno"] },
-  { es: "luz", zh: "光", syn: ["claridad","iluminación","brillo"] },
-  { es: "calor", zh: "热", syn: ["temperatura","bochorno","ardor"] },
-  { es: "frío", zh: "冷", syn: ["temperatura","helado","gélido"] },
-  { es: "caminar", zh: "走路", syn: ["andar","pasear","recorrer"] },
-  { es: "correr", zh: "跑步", syn: ["trotar","acelerar","apresurar"] },
-  { es: "leer", zh: "阅读", syn: ["estudiar","ojear","repasar"] },
-  { es: "escribir", zh: "写", syn: ["redactar","anotar","componer"] },
-  { es: "escuchar", zh: "听", syn: ["oír","atender","prestar atención"] },
-  { es: "mirar", zh: "看", syn: ["observar","contemplar","ver"] },
-  { es: "viajar", zh: "旅行", syn: ["recorrer","turismo","desplazar"] },
-  { es: "comprar", zh: "购买", syn: ["adquirir","obtener","gastar"] },
-  { es: "ayudar", zh: "帮助", syn: ["apoyar","colaborar","asistir","socorrer"] },
-  { es: "llamar", zh: "叫/打电话", syn: ["telefonear","contactar","nombrar"] },
-  { es: "esperar", zh: "等待", syn: ["aguardar","paciencia","confiar"] },
-  { es: "llegar", zh: "到达", syn: ["arribar","alcanzar","venir"] },
-  { es: "salir", zh: "出去", syn: ["partir","marchar","abandonar"] },
-  { es: "entrar", zh: "进入", syn: ["ingresar","acceder","penetrar"] },
-  { es: "feliz", zh: "快乐的", syn: ["alegre","contento","dichoso","satisfecho"] },
-  { es: "triste", zh: "悲伤的", syn: ["apenado","melancólico","deprimido"] },
-  { es: "cansado", zh: "累的", syn: ["agotado","fatigado","exhausto"] },
-  { es: "enfermo", zh: "生病的", syn: ["padecer","débil","mal"] },
-  { es: "fuerte", zh: "强壮的", syn: ["robusto","resistente","sólido","potente"] },
-  { es: "débil", zh: "弱的", syn: ["frágil","endeble","vulnerable"] },
-  { es: "rápido", zh: "快的", syn: ["veloz","ágil","inmediato","ligero"] },
-  { es: "lento", zh: "慢的", syn: ["pausado","tranquilo","tardío"] },
-  { es: "joven", zh: "年轻的", syn: ["juvenil","adolescente","muchacho"] },
-  { es: "inteligente", zh: "聪明的", syn: ["listo","sabio","brillante","capaz"] },
-  { es: "interesante", zh: "有趣的", syn: ["atractivo","curioso","fascinante"] },
-  { es: "aburrido", zh: "无聊的", syn: ["tedioso","monótono","pesado"] },
-  { es: "fácil", zh: "容易的", syn: ["sencillo","simple","cómodo"] },
-  { es: "difícil", zh: "困难的", syn: ["complicado","complejo","duro"] },
-  { es: "importante", zh: "重要的", syn: ["relevante","significativo","crucial"] },
-  { es: "peligroso", zh: "危险的", syn: ["arriesgado","amenazante","inseguro"] },
+  { es: "cocina", zh: "厨房", syn: ["estancia","habitación"], level: "a2" },
+  { es: "baño", zh: "浴室", syn: ["aseo","ducha","lavabo"], level: "a2" },
+  { es: "jardín", zh: "花园", syn: ["parque","patio","huerto"], level: "a2" },
+  { es: "llave", zh: "钥匙", syn: ["acceso","apertura"], level: "a2" },
+  { es: "reloj", zh: "钟表", syn: ["hora","cronómetro","tiempo"], level: "a2" },
+  { es: "gafas", zh: "眼镜", syn: ["lentes","anteojos"], level: "a2" },
+  { es: "ropa", zh: "衣服", syn: ["vestimenta","prenda","atuendo"], level: "a2" },
+  { es: "zapato", zh: "鞋子", syn: ["calzado","sandalia","bota"], level: "a2" },
+  { es: "sol", zh: "太阳", syn: ["astro","estrella","luz"], level: "a2" },
+  { es: "luna", zh: "月亮", syn: ["astro","satélite","noche"], level: "a2" },
+  { es: "estrella", zh: "星星", syn: ["astro","cuerpo celeste"], level: "a2" },
+  { es: "mar", zh: "海", syn: ["océano","agua","costa"], level: "a2" },
+  { es: "montaña", zh: "山", syn: ["monte","cerro","cumbre","sierra"], level: "a2" },
+  { es: "río", zh: "河流", syn: ["arroyo","caudal","torrente"], level: "a2" },
+  { es: "bosque", zh: "森林", syn: ["selva","arboleda","naturaleza"], level: "a2" },
+  { es: "playa", zh: "海滩", syn: ["costa","orilla","arena","litoral"], level: "a2" },
+  { es: "flor", zh: "花", syn: ["planta","pétalo","rosa"], level: "a2" },
+  { es: "árbol", zh: "树", syn: ["planta","arbusto","naturaleza"], level: "a2" },
+  { es: "pájaro", zh: "鸟", syn: ["ave","animal","volador"], level: "a2" },
+  { es: "pescado", zh: "鱼", syn: ["pez","animal","marino"], level: "a2" },
+  { es: "caballo", zh: "马", syn: ["animal","equino","corcel"], level: "a2" },
+  { es: "corazón", zh: "心", syn: ["órgano","sentimiento","centro"], level: "a2" },
+  { es: "cuerpo", zh: "身体", syn: ["organismo","físico","figura"], level: "a2" },
+  { es: "mano", zh: "手", syn: ["extremidad","palma","dedos"], level: "a2" },
+  { es: "ojos", zh: "眼睛", syn: ["vista","mirada","visión"], level: "a2" },
+  { es: "boca", zh: "嘴巴", syn: ["labios","oral"], level: "a2" },
+  { es: "cabeza", zh: "头", syn: ["cráneo","mente","cima"], level: "a2" },
+  { es: "fuego", zh: "火", syn: ["llama","incendio","calor"], level: "a2" },
+  { es: "aire", zh: "空气", syn: ["atmósfera","viento","oxígeno"], level: "a2" },
+  { es: "luz", zh: "光", syn: ["claridad","iluminación","brillo"], level: "a2" },
+  { es: "calor", zh: "热", syn: ["temperatura","bochorno","ardor"], level: "a2" },
+  { es: "frío", zh: "冷", syn: ["temperatura","helado","gélido"], level: "a2" },
+  { es: "caminar", zh: "走路", syn: ["andar","pasear","recorrer"], level: "a2" },
+  { es: "correr", zh: "跑步", syn: ["trotar","acelerar","apresurar"], level: "a2" },
+  { es: "leer", zh: "阅读", syn: ["estudiar","ojear","repasar"], level: "a2" },
+  { es: "escribir", zh: "写", syn: ["redactar","anotar","componer"], level: "a2" },
+  { es: "escuchar", zh: "听", syn: ["oír","atender","prestar atención"], level: "a2" },
+  { es: "mirar", zh: "看", syn: ["observar","contemplar","ver"], level: "a2" },
+  { es: "viajar", zh: "旅行", syn: ["recorrer","turismo","desplazar"], level: "a2" },
+  { es: "comprar", zh: "购买", syn: ["adquirir","obtener","gastar"], level: "a2" },
+  { es: "ayudar", zh: "帮助", syn: ["apoyar","colaborar","asistir","socorrer"], level: "a2" },
+  { es: "llamar", zh: "叫/打电话", syn: ["telefonear","contactar","nombrar"], level: "a2" },
+  { es: "esperar", zh: "等待", syn: ["aguardar","paciencia","confiar"], level: "a2" },
+  { es: "llegar", zh: "到达", syn: ["arribar","alcanzar","venir"], level: "a2" },
+  { es: "salir", zh: "出去", syn: ["partir","marchar","abandonar"], level: "a2" },
+  { es: "entrar", zh: "进入", syn: ["ingresar","acceder","penetrar"], level: "a2" },
+  { es: "feliz", zh: "快乐的", syn: ["alegre","contento","dichoso","satisfecho"], level: "a2" },
+  { es: "triste", zh: "悲伤的", syn: ["apenado","melancólico","deprimido"], level: "a2" },
+  { es: "cansado", zh: "累的", syn: ["agotado","fatigado","exhausto"], level: "a2" },
+  { es: "enfermo", zh: "生病的", syn: ["padecer","débil","mal"], level: "a2" },
+  { es: "fuerte", zh: "强壮的", syn: ["robusto","resistente","sólido","potente"], level: "a2" },
+  { es: "débil", zh: "弱的", syn: ["frágil","endeble","vulnerable"], level: "a2" },
+  { es: "rápido", zh: "快的", syn: ["veloz","ágil","inmediato","ligero"], level: "a2" },
+  { es: "lento", zh: "慢的", syn: ["pausado","tranquilo","tardío"], level: "a2" },
+  { es: "joven", zh: "年轻的", syn: ["juvenil","adolescente","muchacho"], level: "a2" },
+  { es: "inteligente", zh: "聪明的", syn: ["listo","sabio","brillante","capaz"], level: "a2" },
+  { es: "interesante", zh: "有趣的", syn: ["atractivo","curioso","fascinante"], level: "a2" },
+  { es: "aburrido", zh: "无聊的", syn: ["tedioso","monótono","pesado"], level: "a2" },
+  { es: "fácil", zh: "容易的", syn: ["sencillo","simple","cómodo"], level: "a2" },
+  { es: "difícil", zh: "困难的", syn: ["complicado","complejo","duro"], level: "a2" },
+  { es: "importante", zh: "重要的", syn: ["relevante","significativo","crucial"], level: "a2" },
+  { es: "peligroso", zh: "危险的", syn: ["arriesgado","amenazante","inseguro"], level: "a2" },
 
   // B1
-  { es: "costumbre", zh: "习俗", syn: ["tradición","hábito","rutina"] },
-  { es: "consejo", zh: "建议", syn: ["recomendación","sugerencia","orientación"] },
-  { es: "sueño", zh: "梦想", syn: ["anhelo","aspiración","meta","ilusión"] },
-  { es: "recuerdo", zh: "回忆", syn: ["memoria","remembranza","nostalgia"] },
-  { es: "silencio", zh: "寂静", syn: ["calma","tranquilidad","paz","quietud"] },
-  { es: "paz", zh: "和平", syn: ["tranquilidad","armonía","calma","serenidad"] },
-  { es: "guerra", zh: "战争", syn: ["conflicto","batalla","combate","lucha"] },
-  { es: "noticia", zh: "新闻", syn: ["información","novedad","reportaje"] },
-  { es: "ordenador", zh: "电脑", syn: ["computadora","máquina","dispositivo"] },
-  { es: "red", zh: "网络", syn: ["internet","conexión","sistema"] },
-  { es: "mensaje", zh: "消息", syn: ["comunicación","aviso","nota","recado"] },
-  { es: "suerte", zh: "运气", syn: ["fortuna","destino","azar","casualidad"] },
-  { es: "miedo", zh: "恐惧", syn: ["temor","pánico","terror","susto"] },
-  { es: "alegría", zh: "喜悦", syn: ["felicidad","gozo","dicha","entusiasmo"] },
-  { es: "tristeza", zh: "悲伤", syn: ["pena","melancolía","dolor","pesar"] },
-  { es: "sorpresa", zh: "惊讶", syn: ["asombro","estupor","impacto"] },
-  { es: "confianza", zh: "信任", syn: ["seguridad","fe","certeza","credibilidad"] },
-  { es: "cerebro", zh: "大脑", syn: ["mente","intelecto","pensamiento"] },
-  { es: "piel", zh: "皮肤", syn: ["epidermis","cutis","superficie"] },
-  { es: "sangre", zh: "血", syn: ["fluido","vida","herida"] },
-  { es: "respirar", zh: "呼吸", syn: ["inhalar","exhalar","aire"] },
-  { es: "soñar", zh: "做梦", syn: ["imaginar","desear","ilusión"] },
-  { es: "recordar", zh: "记住", syn: ["memorizar","rememorar","evocar"] },
-  { es: "olvidar", zh: "忘记", syn: ["ignorar","descuidar","omitir"] },
-  { es: "entender", zh: "理解", syn: ["comprender","asimilar","captar","saber"] },
-  { es: "aprender", zh: "学习", syn: ["estudiar","formarse","educarse"] },
-  { es: "enseñar", zh: "教", syn: ["educar","instruir","formar","explicar"] },
-  { es: "conocer", zh: "认识", syn: ["saber","reconocer","familiarizarse","descubrir"] },
-  { es: "creer", zh: "相信", syn: ["pensar","suponer","confiar","opinar"] },
-  { es: "sentir", zh: "感觉", syn: ["percibir","experimentar","padecer","notar"] },
-  { es: "cambiar", zh: "改变", syn: ["modificar","transformar","alterar","mudar"] },
-  { es: "mejorar", zh: "改善", syn: ["perfeccionar","progresar","avanzar","optimizar"] },
-  { es: "ganar", zh: "赢/赚", syn: ["vencer","triunfar","obtener","conquistar"] },
-  { es: "perder", zh: "失去", syn: ["extraviar","fracasar","desperdiciar"] },
-  { es: "cuidar", zh: "照顾", syn: ["atender","proteger","velar","mantener"] },
-  { es: "proteger", zh: "保护", syn: ["defender","resguardar","amparar","cuidar"] },
-  { es: "elegir", zh: "选择", syn: ["escoger","seleccionar","optar","decidir"] },
-  { es: "conseguir", zh: "获得", syn: ["obtener","lograr","alcanzar","adquirir"] },
+  { es: "costumbre", zh: "习俗", syn: ["tradición","hábito","rutina"], level: "b1" },
+  { es: "consejo", zh: "建议", syn: ["recomendación","sugerencia","orientación"], level: "b1" },
+  { es: "sueño", zh: "梦想", syn: ["anhelo","aspiración","meta","ilusión"], level: "b1" },
+  { es: "recuerdo", zh: "回忆", syn: ["memoria","remembranza","nostalgia"], level: "b1" },
+  { es: "silencio", zh: "寂静", syn: ["calma","tranquilidad","paz","quietud"], level: "b1" },
+  { es: "paz", zh: "和平", syn: ["tranquilidad","armonía","calma","serenidad"], level: "b1" },
+  { es: "guerra", zh: "战争", syn: ["conflicto","batalla","combate","lucha"], level: "b1" },
+  { es: "noticia", zh: "新闻", syn: ["información","novedad","reportaje"], level: "b1" },
+  { es: "ordenador", zh: "电脑", syn: ["computadora","máquina","dispositivo"], level: "b1" },
+  { es: "red", zh: "网络", syn: ["internet","conexión","sistema"], level: "b1" },
+  { es: "mensaje", zh: "消息", syn: ["comunicación","aviso","nota","recado"], level: "b1" },
+  { es: "suerte", zh: "运气", syn: ["fortuna","destino","azar","casualidad"], level: "b1" },
+  { es: "miedo", zh: "恐惧", syn: ["temor","pánico","terror","susto"], level: "b1" },
+  { es: "alegría", zh: "喜悦", syn: ["felicidad","gozo","dicha","entusiasmo"], level: "b1" },
+  { es: "tristeza", zh: "悲伤", syn: ["pena","melancolía","dolor","pesar"], level: "b1" },
+  { es: "sorpresa", zh: "惊讶", syn: ["asombro","estupor","impacto"], level: "b1" },
+  { es: "confianza", zh: "信任", syn: ["seguridad","fe","certeza","credibilidad"], level: "b1" },
+  { es: "cerebro", zh: "大脑", syn: ["mente","intelecto","pensamiento"], level: "b1" },
+  { es: "piel", zh: "皮肤", syn: ["epidermis","cutis","superficie"], level: "b1" },
+  { es: "sangre", zh: "血", syn: ["fluido","vida","herida"], level: "b1" },
+  { es: "respirar", zh: "呼吸", syn: ["inhalar","exhalar","aire"], level: "b1" },
+  { es: "soñar", zh: "做梦", syn: ["imaginar","desear","ilusión"], level: "b1" },
+  { es: "recordar", zh: "记住", syn: ["memorizar","rememorar","evocar"], level: "b1" },
+  { es: "olvidar", zh: "忘记", syn: ["ignorar","descuidar","omitir"], level: "b1" },
+  { es: "entender", zh: "理解", syn: ["comprender","asimilar","captar","saber"], level: "b1" },
+  { es: "aprender", zh: "学习", syn: ["estudiar","formarse","educarse"], level: "b1" },
+  { es: "enseñar", zh: "教", syn: ["educar","instruir","formar","explicar"], level: "b1" },
+  { es: "conocer", zh: "认识", syn: ["saber","reconocer","familiarizarse","descubrir"], level: "b1" },
+  { es: "creer", zh: "相信", syn: ["pensar","suponer","confiar","opinar"], level: "b1" },
+  { es: "sentir", zh: "感觉", syn: ["percibir","experimentar","padecer","notar"], level: "b1" },
+  { es: "cambiar", zh: "改变", syn: ["modificar","transformar","alterar","mudar"], level: "b1" },
+  { es: "mejorar", zh: "改善", syn: ["perfeccionar","progresar","avanzar","optimizar"], level: "b1" },
+  { es: "ganar", zh: "赢/赚", syn: ["vencer","triunfar","obtener","conquistar"], level: "b1" },
+  { es: "perder", zh: "失去", syn: ["extraviar","fracasar","desperdiciar"], level: "b1" },
+  { es: "cuidar", zh: "照顾", syn: ["atender","proteger","velar","mantener"], level: "b1" },
+  { es: "proteger", zh: "保护", syn: ["defender","resguardar","amparar","cuidar"], level: "b1" },
+  { es: "elegir", zh: "选择", syn: ["escoger","seleccionar","optar","decidir"], level: "b1" },
+  { es: "conseguir", zh: "获得", syn: ["obtener","lograr","alcanzar","adquirir"], level: "b1" },
 
   // B2
-  { es: "desarrollo", zh: "发展", syn: ["crecimiento","evolución","progreso","avance"] },
-  { es: "investigación", zh: "研究", syn: ["estudio","análisis","indagación"] },
-  { es: "conocimiento", zh: "知识", syn: ["sabiduría","ciencia","cultura","erudición"] },
-  { es: "experiencia", zh: "经验", syn: ["vivencia","práctica","trayectoria"] },
-  { es: "habilidad", zh: "技能", syn: ["destreza","capacidad","talento","competencia"] },
-  { es: "esfuerzo", zh: "努力", syn: ["empeño","dedicación","trabajo","afán"] },
-  { es: "fracaso", zh: "失败", syn: ["derrota","error","pérdida"] },
-  { es: "logro", zh: "成就", syn: ["éxito","triunfo","conquista","resultado"] },
-  { es: "objetivo", zh: "目标", syn: ["meta","propósito","fin","finalidad"] },
-  { es: "solución", zh: "解决方案", syn: ["respuesta","remedio","arreglo","salida"] },
-  { es: "problema", zh: "问题", syn: ["dificultad","conflicto","desafío","cuestión"] },
-  { es: "ventaja", zh: "优势", syn: ["beneficio","provecho","superioridad"] },
-  { es: "desventaja", zh: "劣势", syn: ["inconveniente","perjuicio","debilidad"] },
-  { es: "causa", zh: "原因", syn: ["motivo","razón","origen","factor"] },
-  { es: "consecuencia", zh: "后果", syn: ["resultado","efecto","impacto","secuela"] },
-  { es: "derecho", zh: "权利", syn: ["justicia","ley","legalidad","garantía"] },
-  { es: "justicia", zh: "正义", syn: ["equidad","imparcialidad","derecho","legalidad"] },
-  { es: "libertad", zh: "自由", syn: ["independencia","autonomía","libre","soberanía"] },
-  { es: "igualdad", zh: "平等", syn: ["equidad","paridad","justicia"] },
-  { es: "sociedad", zh: "社会", syn: ["comunidad","población","colectividad","pueblo"] },
-  { es: "gobierno", zh: "政府", syn: ["autoridad","estado","administración","régimen"] },
-  { es: "economía", zh: "经济", syn: ["finanzas","comercio","mercado","recursos"] },
-  { es: "empresa", zh: "公司", syn: ["compañía","negocio","entidad","firma"] },
-  { es: "medio ambiente", zh: "环境", syn: ["naturaleza","entorno","ecosistema","ecología"] },
-  { es: "naturaleza", zh: "自然", syn: ["entorno","medio","mundo","universo"] },
-  { es: "sentimiento", zh: "情感", syn: ["emoción","afecto","pasión","sensación"] },
-  { es: "pensamiento", zh: "思想", syn: ["idea","reflexión","mente","filosofía"] },
-  { es: "actitud", zh: "态度", syn: ["comportamiento","disposición","postura","conducta"] },
-  { es: "relación", zh: "关系", syn: ["vínculo","conexión","lazo","interacción"] },
-  { es: "comunicación", zh: "交流", syn: ["diálogo","expresión","intercambio","contacto"] },
-  { es: "expresión", zh: "表达", syn: ["manifestación","exteriorización","declaración"] },
-  { es: "influencia", zh: "影响", syn: ["impacto","efecto","poder","repercusión"] },
-  { es: "decisión", zh: "决定", syn: ["determinación","resolución","elección","fallo"] },
-  { es: "opinión", zh: "意见", syn: ["parecer","juicio","criterio","punto de vista"] },
-  { es: "necesario", zh: "必要的", syn: ["imprescindible","esencial","obligatorio","vital"] },
-  { es: "posible", zh: "可能的", syn: ["factible","viable","probable","realizable"] },
-  { es: "imposible", zh: "不可能的", syn: ["inviable","irrealizable","utópico"] },
-  { es: "suficiente", zh: "足够的", syn: ["bastante","adecuado","satisfactorio"] },
-  { es: "responsable", zh: "负责的", syn: ["encargado","cumplidor","consciente"] },
-  { es: "independiente", zh: "独立的", syn: ["autónomo","libre","soberano","separado"] },
-  { es: "constante", zh: "持续的", syn: ["continuo","permanente","persistente","incesante"] },
-  { es: "evidente", zh: "明显的", syn: ["claro","obvio","manifiesto","notorio"] },
-  { es: "demostrar", zh: "证明", syn: ["probar","comprobar","evidenciar","verificar"] },
-  { es: "depender", zh: "依赖", syn: ["necesitar","supeditar","vincular","condicionar"] },
-  { es: "contribuir", zh: "贡献", syn: ["aportar","colaborar","ayudar","participar"] },
-  { es: "resolver", zh: "解决", syn: ["solucionar","arreglar","zanjar","liquidar"] },
-  { es: "superar", zh: "克服", syn: ["vencer","sobrepasar","dominar","triunfar"] },
-  { es: "reconocer", zh: "承认", syn: ["admitir","aceptar","identificar","confesar"] },
-  { es: "compartir", zh: "分享", syn: ["repartir","distribuir","dividir","participar"] }
+  { es: "desarrollo", zh: "发展", syn: ["crecimiento","evolución","progreso","avance"], level: "b2" },
+  { es: "investigación", zh: "研究", syn: ["estudio","análisis","indagación"], level: "b2" },
+  { es: "conocimiento", zh: "知识", syn: ["sabiduría","ciencia","cultura","erudición"], level: "b2" },
+  { es: "experiencia", zh: "经验", syn: ["vivencia","práctica","trayectoria"], level: "b2" },
+  { es: "habilidad", zh: "技能", syn: ["destreza","capacidad","talento","competencia"], level: "b2" },
+  { es: "esfuerzo", zh: "努力", syn: ["empeño","dedicación","trabajo","afán"], level: "b2" },
+  { es: "fracaso", zh: "失败", syn: ["derrota","error","pérdida"], level: "b2" },
+  { es: "logro", zh: "成就", syn: ["éxito","triunfo","conquista","resultado"], level: "b2" },
+  { es: "objetivo", zh: "目标", syn: ["meta","propósito","fin","finalidad"], level: "b2" },
+  { es: "solución", zh: "解决方案", syn: ["respuesta","remedio","arreglo","salida"], level: "b2" },
+  { es: "problema", zh: "问题", syn: ["dificultad","conflicto","desafío","cuestión"], level: "b2" },
+  { es: "ventaja", zh: "优势", syn: ["beneficio","provecho","superioridad"], level: "b2" },
+  { es: "desventaja", zh: "劣势", syn: ["inconveniente","perjuicio","debilidad"], level: "b2" },
+  { es: "causa", zh: "原因", syn: ["motivo","razón","origen","factor"], level: "b2" },
+  { es: "consecuencia", zh: "后果", syn: ["resultado","efecto","impacto","secuela"], level: "b2" },
+  { es: "derecho", zh: "权利", syn: ["justicia","ley","legalidad","garantía"], level: "b2" },
+  { es: "justicia", zh: "正义", syn: ["equidad","imparcialidad","derecho","legalidad"], level: "b2" },
+  { es: "libertad", zh: "自由", syn: ["independencia","autonomía","libre","soberanía"], level: "b2" },
+  { es: "igualdad", zh: "平等", syn: ["equidad","paridad","justicia"], level: "b2" },
+  { es: "sociedad", zh: "社会", syn: ["comunidad","población","colectividad","pueblo"], level: "b2" },
+  { es: "gobierno", zh: "政府", syn: ["autoridad","estado","administración","régimen"], level: "b2" },
+  { es: "economía", zh: "经济", syn: ["finanzas","comercio","mercado","recursos"], level: "b2" },
+  { es: "empresa", zh: "公司", syn: ["compañía","negocio","entidad","firma"], level: "b2" },
+  { es: "medio ambiente", zh: "环境", syn: ["naturaleza","entorno","ecosistema","ecología"], level: "b2" },
+  { es: "naturaleza", zh: "自然", syn: ["entorno","medio","mundo","universo"], level: "b2" },
+  { es: "sentimiento", zh: "情感", syn: ["emoción","afecto","pasión","sensación"], level: "b2" },
+  { es: "pensamiento", zh: "思想", syn: ["idea","reflexión","mente","filosofía"], level: "b2" },
+  { es: "actitud", zh: "态度", syn: ["comportamiento","disposición","postura","conducta"], level: "b2" },
+  { es: "relación", zh: "关系", syn: ["vínculo","conexión","lazo","interacción"], level: "b2" },
+  { es: "comunicación", zh: "交流", syn: ["diálogo","expresión","intercambio","contacto"], level: "b2" },
+  { es: "expresión", zh: "表达", syn: ["manifestación","exteriorización","declaración"], level: "b2" },
+  { es: "influencia", zh: "影响", syn: ["impacto","efecto","poder","repercusión"], level: "b2" },
+  { es: "decisión", zh: "决定", syn: ["determinación","resolución","elección","fallo"], level: "b2" },
+  { es: "opinión", zh: "意见", syn: ["parecer","juicio","criterio","punto de vista"], level: "b2" },
+  { es: "necesario", zh: "必要的", syn: ["imprescindible","esencial","obligatorio","vital"], level: "b2" },
+  { es: "posible", zh: "可能的", syn: ["factible","viable","probable","realizable"], level: "b2" },
+  { es: "imposible", zh: "不可能的", syn: ["inviable","irrealizable","utópico"], level: "b2" },
+  { es: "suficiente", zh: "足够的", syn: ["bastante","adecuado","satisfactorio"], level: "b2" },
+  { es: "responsable", zh: "负责的", syn: ["encargado","cumplidor","consciente"], level: "b2" },
+  { es: "independiente", zh: "独立的", syn: ["autónomo","libre","soberano","separado"], level: "b2" },
+  { es: "constante", zh: "持续的", syn: ["continuo","permanente","persistente","incesante"], level: "b2" },
+  { es: "evidente", zh: "明显的", syn: ["claro","obvio","manifiesto","notorio"], level: "b2" },
+  { es: "demostrar", zh: "证明", syn: ["probar","comprobar","evidenciar","verificar"], level: "b2" },
+  { es: "depender", zh: "依赖", syn: ["necesitar","supeditar","vincular","condicionar"], level: "b2" },
+  { es: "contribuir", zh: "贡献", syn: ["aportar","colaborar","ayudar","participar"], level: "b2" },
+  { es: "resolver", zh: "解决", syn: ["solucionar","arreglar","zanjar","liquidar"], level: "b2" },
+  { es: "superar", zh: "克服", syn: ["vencer","sobrepasar","dominar","triunfar"], level: "b2" },
+  { es: "reconocer", zh: "承认", syn: ["admitir","aceptar","identificar","confesar"], level: "b2" },
+  { es: "compartir", zh: "分享", syn: ["repartir","distribuir","dividir","participar"], level: "b2" }
 ];
 
 // ============ 构建近义词索引 ============
@@ -490,9 +613,280 @@ async function fetchDailyWords() {
 
   // Fallback: 词库随机选
   const shuffled = [...vocabulary].sort(() => Math.random() - 0.5);
-  const picks = shuffled.slice(0, 20).map(w => ({ es: w.es, zh: w.zh, syn: w.syn }));
+  const picks = shuffled.slice(0, 20).map(w => ({ es: w.es, zh: w.zh, syn: w.syn, level: w.level }));
   setDailyCache(picks);
   return picks;
+}
+
+// ============ 动词变位 ============
+// 不规则动词现在时变位
+const irregularVerbs = {
+  "ser":      ["soy","eres","es","somos","sois","son"],
+  "estar":    ["estoy","estás","está","estamos","estáis","están"],
+  "tener":    ["tengo","tienes","tiene","tenemos","tenéis","tienen"],
+  "hacer":    ["hago","haces","hace","hacemos","hacéis","hacen"],
+  "ir":       ["voy","vas","va","vamos","vais","van"],
+  "querer":   ["quiero","quieres","quiere","queremos","queréis","quieren"],
+  "poder":    ["puedo","puedes","puede","podemos","podéis","pueden"],
+  "salir":    ["salgo","sales","sale","salimos","salís","salen"],
+  "conocer":  ["conozco","conoces","conoce","conocemos","conocéis","conocen"],
+  "sentir":   ["siento","sientes","siente","sentimos","sentís","sienten"],
+  "recordar": ["recuerdo","recuerdas","recuerda","recordamos","recordáis","recuerdan"],
+  "soñar":    ["sueño","sueñas","sueña","soñamos","soñáis","sueñan"],
+  "entender": ["entiendo","entiendes","entiende","entendemos","entendéis","entienden"],
+  "perder":   ["pierdo","pierdes","pierde","perdemos","perdéis","pierden"],
+  "conseguir":["consigo","consigues","consigue","conseguimos","conseguís","consiguen"],
+  "elegir":   ["elijo","eliges","elige","elegimos","elegís","eligen"],
+  "proteger": ["protejo","proteges","protege","protegemos","protegéis","protegen"],
+  "reconocer":["reconozco","reconoces","reconoce","reconocemos","reconocéis","reconocen"],
+  "contribuir":["contribuyo","contribuyes","contribuye","contribuimos","contribuís","contribuyen"],
+  "demostrar":["demuestro","demuestras","demuestra","demostramos","demostráis","demuestran"],
+  "jugar":    ["juego","juegas","juega","jugamos","jugáis","juegan"],
+  "volver":   ["vuelvo","vuelves","vuelve","volvemos","volvéis","vuelven"],
+  "dormir":   ["duermo","duermes","duerme","dormimos","dormís","duermen"],
+  "pedir":    ["pido","pides","pide","pedimos","pedís","piden"],
+  "venir":    ["vengo","vienes","viene","venimos","venís","vienen"],
+  "decir":    ["digo","dices","dice","decimos","decís","dicen"],
+  "oír":      ["oigo","oyes","oye","oímos","oís","oyen"],
+  "traer":    ["traigo","traes","trae","traemos","traéis","traen"],
+  "poner":    ["pongo","pones","pone","ponemos","ponéis","ponen"],
+  "saber":    ["sé","sabes","sabe","sabemos","sabéis","saben"],
+  "ver":      ["veo","ves","ve","vemos","veis","ven"],
+  "dar":      ["doy","das","da","damos","dais","dan"]
+};
+
+const verbSet = new Set([
+  "ser","estar","tener","hacer","ir","comer","beber","hablar","vivir","querer","poder",
+  "caminar","correr","leer","escribir","escuchar","mirar","viajar","comprar","ayudar",
+  "llamar","esperar","llegar","salir","entrar",
+  "respirar","soñar","recordar","olvidar","entender","aprender","enseñar","conocer",
+  "creer","sentir","cambiar","mejorar","ganar","perder","cuidar","proteger","elegir",
+  "conseguir","demostrar","depender","contribuir","resolver","superar","reconocer","compartir"
+]);
+
+function isVerb(word) {
+  return verbSet.has(word.toLowerCase());
+}
+
+function getConjugation(word) {
+  const key = word.toLowerCase();
+  if (irregularVerbs[key]) return irregularVerbs[key];
+
+  // 自动生成规则动词变位
+  const stem = word.replace(/(ar|er|ir)$/i, "");
+  if (word.endsWith("ar")) return [stem+"o", stem+"as", stem+"a", stem+"amos", stem+"áis", stem+"an"];
+  if (word.endsWith("er")) return [stem+"o", stem+"es", stem+"e", stem+"emos", stem+"éis", stem+"en"];
+  if (word.endsWith("ir")) return [stem+"o", stem+"es", stem+"e", stem+"imos", stem+"ís", stem+"en"];
+  return null;
+}
+
+const PRONOUNS = ["yo","tú","él/ella","nosotros","vosotros","ellos/ellas"];
+
+// ============ 词性 & 性别 ============
+const genderExceptions = {
+  "agua": "el", "día": "el", "mano": "la", "mapa": "el", "foto": "la",
+  "moto": "la", "radio": "la", "tema": "el", "problema": "el", "idioma": "el",
+  "sistema": "el", "programa": "el", "poema": "el", "clima": "el",
+  "planeta": "el", "sofá": "el", "leche": "la", "carne": "la", "noche": "la",
+  "suerte": "la", "calle": "la", "llave": "la", "piel": "la", "sangre": "la",
+  "red": "la", "luz": "la", "paz": "la", "cruz": "la", "voz": "la", "flor": "la",
+  "sal": "la", "miel": "la", "sonrisa": "la", "costumbre": "la"
+};
+
+function getGender(word) {
+  const key = word.toLowerCase();
+  if (genderExceptions[key]) return genderExceptions[key];
+  if (word.endsWith("ción") || word.endsWith("sión")) return "la";
+  if (word.endsWith("dad") || word.endsWith("tad") || word.endsWith("tud")) return "la";
+  if (word.endsWith("umbre") || word.endsWith("ie") || word.endsWith("ez")) return "la";
+  if (word.endsWith("a")) return "la";
+  if (word.endsWith("o") || word.endsWith("or") || word.endsWith("aje")) return "el";
+  if (word.endsWith("e") || word.endsWith("ión")) return null; // ambiguous
+  return null;
+}
+
+function getWordType(word) {
+  const e = word.es.toLowerCase();
+  if (isVerb(e)) return "动词";
+  if (e.includes(" ")) return "短语";
+  const zh = word.zh;
+  if (zh.endsWith("的") && (e.endsWith("o") || e.endsWith("e") || e.endsWith("a"))) return "形容词";
+  if (["sí","no","nunca","siempre","muy","aquí","allí","hoy","ayer","mañana"].includes(e.split(" ")[0])) return "副词/其他";
+  return "名词";
+}
+
+// ============ 例句 ============
+const exampleSentences = {
+  "hola": "¡Hola! ¿Cómo estás?",
+  "adiós": "Adiós, nos vemos mañana.",
+  "gracias": "Muchas gracias por tu ayuda.",
+  "por favor": "Un café, por favor.",
+  "de nada": "De nada, es un placer.",
+  "lo siento": "Lo siento, no puedo ir.",
+  "perdón": "Perdón, no te vi.",
+  "nombre": "Mi nombre es Carlos.",
+  "amigo": "Él es mi mejor amigo.",
+  "familia": "Mi familia es muy grande.",
+  "casa": "Vivo en una casa pequeña.",
+  "escuela": "Los niños van a la escuela.",
+  "trabajo": "Voy al trabajo en autobús.",
+  "agua": "¿Puedes darme un vaso de agua?",
+  "comida": "La comida mexicana es deliciosa.",
+  "pan": "Compro pan fresco cada mañana.",
+  "leche": "Bebo leche con el desayuno.",
+  "café": "Quiero un café con leche.",
+  "grande": "Es una ciudad muy grande.",
+  "pequeño": "Tengo un perro pequeño.",
+  "bueno": "Este libro es muy bueno.",
+  "malo": "El tiempo está malo hoy.",
+  "bonito": "Qué lugar tan bonito.",
+  "nuevo": "Tengo un coche nuevo.",
+  "viejo": "Es un edificio muy viejo.",
+  "blanco": "La nieve es blanca.",
+  "negro": "El gato es negro.",
+  "rojo": "Me gusta el vestido rojo.",
+  "azul": "El cielo está azul.",
+  "verde": "Las hojas están verdes.",
+  "hombre": "El hombre camina por la calle.",
+  "mujer": "La mujer lee un libro.",
+  "niño": "El niño juega en el parque.",
+  "padre": "Mi padre trabaja mucho.",
+  "madre": "Mi madre cocina muy bien.",
+  "hermano": "Mi hermano es alto.",
+  "hermana": "Mi hermana estudia medicina.",
+  "perro": "El perro corre en el jardín.",
+  "gato": "El gato duerme todo el día.",
+  "mesa": "El libro está sobre la mesa.",
+  "silla": "Siéntate en esa silla.",
+  "puerta": "Abre la puerta, por favor.",
+  "ventana": "Mira por la ventana.",
+  "cama": "Estoy cansado, voy a la cama.",
+  "ciudad": "Madrid es una ciudad hermosa.",
+  "país": "España es un país europeo.",
+  "dinero": "No tengo suficiente dinero.",
+  "tiempo": "No tengo tiempo hoy.",
+  "noche": "Buenas noches, que descanses.",
+  "mañana": "Hasta mañana, adiós.",
+  "siempre": "Siempre estaré contigo.",
+  "mucho": "Te quiero mucho.",
+  "hablar": "Ella habla tres idiomas.",
+  "comer": "Vamos a comer juntos.",
+  "beber": "Hay que beber más agua.",
+  "ser": "Quiero ser médico.",
+  "estar": "¿Cómo estás hoy?",
+  "tener": "Tengo dos hermanos.",
+  "hacer": "¿Qué quieres hacer hoy?",
+  "ir": "Voy al supermercado.",
+  "poder": "¿Puedes ayudarme?",
+  "querer": "Quiero aprender español.",
+  "leer": "Me gusta leer novelas.",
+  "escribir": "Voy a escribir una carta.",
+  "escuchar": "Me gusta escuchar música.",
+  "mirar": "Mira, ¡qué bonito!",
+  "viajar": "Quiero viajar por el mundo.",
+  "comprar": "Voy a comprar pan.",
+  "ayudar": "¿Puedo ayudarte en algo?",
+  "esperar": "Te espero en la entrada.",
+  "llegar": "El tren va a llegar pronto.",
+  "entender": "No entiendo esta palabra.",
+  "aprender": "Quiero aprender más.",
+  "enseñar": "Ella enseña matemáticas.",
+  "conocer": "Mucho gusto en conocerte.",
+  "creer": "No puedo creer lo que veo.",
+  "sentir": "Lo siento mucho, de verdad.",
+  "cambiar": "Quiero cambiar mi vida.",
+  "estudiar": "Estudio español todos los días.",
+  "trabajar": "Trabajo en una oficina.",
+  "vivir": "Vivo en Barcelona.",
+  "dormir": "Necesito dormir más.",
+  "pensar": "¿Qué piensas de esto?",
+  "volver": "Vuelvo a casa a las seis.",
+  "decir": "¿Qué quieres decir?",
+  "saber": "No sé la respuesta.",
+  "ver": "¿Puedes ver el mar?",
+  "dar": "¿Me puedes dar eso?",
+  "poner": "Pon la mesa, por favor.",
+  "salir": "¿Quieres salir esta noche?",
+  "traer": "¿Puedes traer el libro?",
+  "oír": "No puedo oír nada.",
+  "venir": "¿Quieres venir conmigo?",
+  "jugar": "A los niños les gusta jugar.",
+  "soñar": "Sueño con viajar a España.",
+  "recordar": "No recuerdo su nombre.",
+  "olvidar": "No olvides las llaves.",
+  "cuidar": "Cuida de tu hermano.",
+  "proteger": "Debemos proteger la naturaleza.",
+  "ganar": "Queremos ganar el partido.",
+  "perder": "No quiero perder el tiempo.",
+  "elegir": "Tienes que elegir uno.",
+  "conseguir": "Voy a conseguir mis metas.",
+  "mejorar": "Quiero mejorar mi español.",
+  "resolver": "Tenemos que resolver este problema.",
+  "superar": "Hay que superar los obstáculos.",
+  "compartir": "Es bueno compartir con otros.",
+  "caminar": "Me gusta caminar por el parque.",
+  "correr": "Salgo a correr cada mañana.",
+  "llamar": "Voy a llamar por teléfono.",
+  "entrar": "Puedes entrar, la puerta está abierta.",
+  "feliz": "Estoy muy feliz hoy.",
+  "triste": "No estés triste, todo pasará.",
+  "cansado": "Hoy estoy muy cansado.",
+  "enfermo": "Estoy enfermo, no puedo ir.",
+  "fuerte": "Eres muy fuerte, ánimo.",
+  "débil": "Me siento un poco débil.",
+  "rápido": "El tren es muy rápido.",
+  "lento": "El proceso es lento.",
+  "joven": "Eres muy joven todavía.",
+  "inteligente": "Ella es muy inteligente.",
+  "interesante": "Qué libro tan interesante.",
+  "aburrido": "El discurso fue aburrido.",
+  "fácil": "Es muy fácil de entender.",
+  "difícil": "El examen fue difícil.",
+  "importante": "Es importante estudiar cada día.",
+  "peligroso": "Es peligroso caminar de noche.",
+  "silencio": "Guarda silencio, por favor.",
+  "paz": "Quiero paz y tranquilidad.",
+  "guerra": "La guerra destruye todo.",
+  "sueño": "Tengo un sueño, quiero lograrlo.",
+  "miedo": "No tengas miedo, todo saldrá bien.",
+  "alegría": "Qué alegría verte de nuevo.",
+  "confianza": "Tengo confianza en ti.",
+  "noticia": "¿Has visto las noticias hoy?",
+  "consejo": "Dame un buen consejo.",
+  "naturaleza": "La naturaleza es maravillosa.",
+  "libertad": "La libertad es un derecho.",
+  "igualdad": "Todos merecemos igualdad.",
+  "justicia": "Buscamos justicia para todos.",
+  "sociedad": "Vivimos en una sociedad diversa.",
+  "gobierno": "El gobierno aprobó la ley.",
+  "economía": "La economía está creciendo.",
+  "empresa": "Trabajo en una empresa grande.",
+  "medio ambiente": "Cuidemos el medio ambiente.",
+  "esfuerzo": "Con esfuerzo todo se logra.",
+  "éxito": "El éxito requiere trabajo.",
+  "problema": "Tenemos que hablar del problema.",
+  "solución": "Necesitamos una solución rápida.",
+  "objetivo": "Mi objetivo es aprender bien el español.",
+};
+
+function getExample(word) {
+  const key = word.es.toLowerCase();
+  if (exampleSentences[key]) return exampleSentences[key];
+  // Auto-generate
+  const type = getWordType(word);
+  const gender = getGender(word.es);
+  const art = gender || "el/la";
+  if (type === "动词") {
+    const conj = getConjugation(word.es) || [word.es+"o", word.es];
+    return `Yo ${conj[0]} todos los días.`;
+  }
+  if (type === "名词") {
+    return `${art === "el" ? "El" : "La"} ${word.es} es importante.`;
+  }
+  if (type === "形容词") {
+    return `Es algo muy ${word.es}.`;
+  }
+  return `Vamos a practicar: ${word.es}.`;
 }
 
 // ============ 渲染 ============
@@ -503,33 +897,126 @@ function escapeHTML(str) {
 }
 
 function renderCard(word, opts = {}) {
-  const div = document.createElement("div");
-  div.className = "card" + (opts.highlight ? " highlight" : "");
+  const card = document.createElement("div");
+  card.className = "card";
 
   const syns = getCardSynonyms(word);
   const synsHTML = syns.length
     ? `<div class="syns">${syns.map(s => `<span>${escapeHTML(s.es)}</span>`).join("")}</div>`
-    : '<div class="syns"></div>';
+    : "";
 
-  div.innerHTML = `
-    <div class="es">${escapeHTML(word.es)}</div>
-    <div class="zh">${escapeHTML(word.zh)}</div>
-    ${synsHTML}
-    <button class="speak" title="发音">&#x1F50A;</button>
+  const verb = isVerb(word.es);
+  const conj = verb ? getConjugation(word.es) : null;
+
+  let conjHTML = "";
+  if (conj) {
+    conjHTML = `
+      <div class="back-section">
+        <div class="back-label">现在时变位</div>
+        <table class="conj-table">
+          ${conj.map((form, i) => `
+            <tr><td class="pron">${PRONOUNS[i]}</td><td class="form">${escapeHTML(form)}</td></tr>
+          `).join("")}
+        </table>
+      </div>`;
+  }
+
+  const levelLabel = word.level ? word.level.toUpperCase() : "";
+  const article = getGender(word.es);
+  const artHTML = article ? `<span class="article">${article}</span>` : "";
+  const typeLabel = getWordType(word);
+  const example = getExample(word);
+
+  const hasMeta = levelLabel || typeLabel;
+
+  card.innerHTML = `
+    <div class="card-inner${opts.highlight ? " highlight" : ""}">
+      <div class="card-front">
+        <div class="es">${artHTML}${escapeHTML(word.es)}</div>
+        <div class="zh">${escapeHTML(word.zh)}</div>
+        ${hasMeta ? `<div class="meta-row">
+          ${typeLabel ? `<span class="type-badge">${typeLabel}</span>` : ""}
+          ${levelLabel ? `<span class="level-badge">${levelLabel}</span>` : ""}
+        </div>` : ""}
+        <button class="speak" title="发音">&#x1F50A;</button>
+      </div>
+      <div class="card-back">
+        <div class="back-section">
+          <div class="back-label">中文</div>
+          <div class="back-zh">${escapeHTML(word.zh)}</div>
+        </div>
+        <div class="back-section">
+          <div class="back-label">例句</div>
+          <div class="example">${escapeHTML(example)}</div>
+        </div>
+        ${conjHTML}
+        ${synsHTML ? `<div class="back-section"><div class="back-label">近义词</div>${synsHTML}</div>` : ""}
+      </div>
+    </div>
   `;
 
-  div.querySelector(".speak").addEventListener("click", (e) => {
+  // Flip on card click (not on speak)
+  card.addEventListener("click", (e) => {
+    if (e.target.closest(".speak")) return;
+    card.classList.toggle("flipped");
+  });
+
+  // Speak
+  card.querySelector(".speak").addEventListener("click", (e) => {
     e.stopPropagation();
     speak(word.es);
   });
 
-  return div;
+  return card;
+}
+
+// ============ 筛选 ============
+let currentFilter = "all";
+const filterBtns = document.querySelectorAll(".filter-btn");
+const allWords = [];
+
+filterBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    filterBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.level;
+    renderGrid(grid, allWords);
+    updateLoadMoreBtn();
+  });
+});
+
+function getFilteredWords(words) {
+  if (currentFilter === "all") return words;
+  return words.filter(w => w.level === currentFilter);
 }
 
 function renderGrid(container, words) {
+  const filtered = getFilteredWords(words);
   container.innerHTML = "";
-  words.forEach(w => container.appendChild(renderCard(w)));
+  if (filtered.length === 0) {
+    container.innerHTML = '<div class="empty-state">该级别暂无词汇</div>';
+    return;
+  }
+  filtered.forEach(w => container.appendChild(renderCard(w)));
 }
+
+// ============ 下载 ============
+document.getElementById("btnDownload").addEventListener("click", () => {
+  const filtered = getFilteredWords(allWords);
+  const header = "﻿" + "Spanish,Chinese,Level\n";
+  const rows = filtered.map(w => {
+    const zh = w.zh.replace(/"/g, '""');
+    return `"${w.es}","${zh}","${w.level || ""}"`;
+  }).join("\n");
+  const csv = header + rows;
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `spanish-vocab-${currentFilter}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
 
 // ============ 搜索 ============
 async function doSearch() {
@@ -549,23 +1036,25 @@ async function doSearch() {
     return;
   }
 
+  const levelTag = currentFilter !== "all" ? currentFilter : null;
   const word = {
     es: dir === "es-zh" ? query : translated,
     zh: dir === "es-zh" ? translated : query,
-    syn: []
+    syn: [],
+    level: levelTag
   };
 
-  // 尝试匹配词库中的同义词数据
   const match = vocabulary.find(v => v.es.toLowerCase() === word.es.toLowerCase());
-  if (match) word.syn = match.syn;
+  if (match) { word.syn = match.syn; word.level = match.level || word.level; }
 
   searchResult.innerHTML = "";
   searchResult.appendChild(renderCard(word, { highlight: true }));
 
-  // 如果不在词库中，加入网格
   if (!match) {
     vocabulary.unshift(word);
-    renderGrid(grid, vocabulary);
+    allWords.unshift(word);
+    renderGrid(grid, allWords);
+    updateLoadMoreBtn();
   }
 }
 
@@ -577,12 +1066,78 @@ searchInput.addEventListener("keydown", (e) => {
 // ============ 启动 ============
 (async function init() {
   const daily = await fetchDailyWords();
-  // 合并：今日词汇 + 词库（去重）
   const seen = new Set(daily.map(w => w.es.toLowerCase()));
   const vocabOnly = vocabulary.filter(w => !seen.has(w.es.toLowerCase()));
-  const merged = [...daily, ...vocabOnly];
-  renderGrid(grid, merged);
+  allWords.push(...daily, ...vocabOnly);
+  renderGrid(grid, allWords);
+  updateLoadMoreBtn();
 })();
+
+// ============ 加载更多 ============
+const MAX_WORDS = 500;
+const LOAD_BATCH = 15;
+
+document.getElementById("btnLoadMore").addEventListener("click", async () => {
+  const btn = document.getElementById("btnLoadMore");
+  btn.disabled = true;
+  btn.textContent = "加载中...";
+
+  // 从 API 获取生词并翻译
+  let newWords = [];
+  const levelTag = currentFilter !== "all" ? currentFilter : null;
+  try {
+    const res = await fetch(`https://random-word-api.herokuapp.com/word?lang=es&number=${LOAD_BATCH + 10}`);
+    if (res.ok) {
+      const words = await res.json();
+      const existing = new Set(allWords.map(w => w.es.toLowerCase()));
+      const fresh = words.filter(w => !existing.has(w.toLowerCase()));
+      const batch = fresh.slice(0, LOAD_BATCH);
+      const results = await Promise.all(
+        batch.map(async (w) => {
+          const zh = await translate(w, "es", "zh");
+          return zh ? { es: w, zh, syn: [], level: levelTag } : null;
+        })
+      );
+      newWords = results.filter(Boolean);
+    }
+  } catch {}
+
+  // Fallback: 从词库随机抽未显示过的词
+  if (newWords.length === 0) {
+    const existing = new Set(allWords.map(w => w.es.toLowerCase()));
+    const available = vocabulary.filter(w => !existing.has(w.es.toLowerCase()));
+    const pool = levelTag ? available.filter(w => w.level === levelTag) : available;
+    const source = pool.length > 0 ? pool : available;
+    if (source.length > 0) {
+      const shuffled = source.sort(() => Math.random() - 0.5);
+      newWords = shuffled.slice(0, LOAD_BATCH).map(w => ({ es: w.es, zh: w.zh, syn: w.syn, level: w.level }));
+    }
+  }
+
+  // 容量限制
+  const remaining = MAX_WORDS - allWords.length;
+  const toAdd = newWords.slice(0, remaining);
+  allWords.push(...toAdd);
+  renderGrid(grid, allWords);
+
+  // 更新按钮状态
+  updateLoadMoreBtn();
+});
+
+function updateLoadMoreBtn() {
+  const btn = document.getElementById("btnLoadMore");
+  const total = allWords.length;
+  const visible = getFilteredWords(allWords).length;
+  if (total >= MAX_WORDS) {
+    btn.innerHTML = `已满 ${MAX_WORDS} 词 (当前显示 ${visible})`;
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = `+ 加载更多词汇 (${visible} 可见 / ${total} 总计)`;
+    btn.disabled = false;
+  }
+}
+
+// 切换筛选时更新按钮已在 filterBtns.forEach 中调用 updateLoadMoreBtn
 </script>
 
 </body>
