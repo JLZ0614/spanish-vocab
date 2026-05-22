@@ -587,21 +587,22 @@ function setDailyCache(words) {
   } catch {}
 }
 
-async function fetchDailyWords() {
+async function fetchDailyWords(level) {
   const cached = getDailyCache();
   if (cached && cached.length >= 12) return cached;
+
+  const levelTag = level && level !== "all" ? level : null;
 
   try {
     const res = await fetch("https://random-word-api.herokuapp.com/word?lang=es&number=30");
     if (!res.ok) throw new Error("API down");
     const words = await res.json();
 
-    // 批量翻译 (并发)
     const batch = words.slice(0, 20);
     const results = await Promise.all(
       batch.map(async (w) => {
         const zh = await translate(w, "es", "zh");
-        return zh ? { es: w, zh, syn: [] } : null;
+        return zh ? { es: w, zh, syn: [], level: levelTag } : null;
       })
     );
     const valid = results.filter(Boolean);
@@ -611,8 +612,10 @@ async function fetchDailyWords() {
     }
   } catch {}
 
-  // Fallback: 词库随机选
-  const shuffled = [...vocabulary].sort(() => Math.random() - 0.5);
+  // Fallback: 词库随机选（跟随级别）
+  const pool = levelTag ? vocabulary.filter(w => w.level === levelTag) : vocabulary;
+  const source = pool.length >= 20 ? pool : vocabulary;
+  const shuffled = [...source].sort(() => Math.random() - 0.5);
   const picks = shuffled.slice(0, 20).map(w => ({ es: w.es, zh: w.zh, syn: w.syn, level: w.level }));
   setDailyCache(picks);
   return picks;
@@ -971,15 +974,32 @@ function renderCard(word, opts = {}) {
 }
 
 // ============ 筛选 ============
-let currentFilter = "all";
+const FILTER_KEY = "vocab_filter";
+
+function loadFilter() {
+  try { return localStorage.getItem(FILTER_KEY) || "all"; } catch { return "all"; }
+}
+
+function saveFilter(level) {
+  try { localStorage.setItem(FILTER_KEY, level); } catch {}
+}
+
+let currentFilter = loadFilter();
 const filterBtns = document.querySelectorAll(".filter-btn");
 const allWords = [];
+
+// 恢复筛选按钮 UI
+filterBtns.forEach(btn => {
+  if (btn.dataset.level === currentFilter) btn.classList.add("active");
+  else btn.classList.remove("active");
+});
 
 filterBtns.forEach(btn => {
   btn.addEventListener("click", () => {
     filterBtns.forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     currentFilter = btn.dataset.level;
+    saveFilter(currentFilter);
     renderGrid(grid, allWords);
     updateLoadMoreBtn();
   });
@@ -1065,7 +1085,7 @@ searchInput.addEventListener("keydown", (e) => {
 
 // ============ 启动 ============
 (async function init() {
-  const daily = await fetchDailyWords();
+  const daily = await fetchDailyWords(currentFilter);
   const seen = new Set(daily.map(w => w.es.toLowerCase()));
   const vocabOnly = vocabulary.filter(w => !seen.has(w.es.toLowerCase()));
   allWords.push(...daily, ...vocabOnly);
