@@ -8,7 +8,7 @@
 :root {
   --bg: #faf8f5;
   --card: #fff;
-  --text: #4a4a4a;
+  --text: #3a3a3a;
   --text-light: #8a8a8a;
   --accent: #7d9b76;
   --accent-dim: #a8bfa3;
@@ -24,20 +24,9 @@ body {
   min-height: 100vh;
 }
 
-.container { max-width: 960px; margin: 0 auto; padding: 32px 24px 60px; }
+.container { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
 
-/* ---- filter bar ---- */
-.filter-bar {
-  display: flex; gap: 6px; justify-content: center; margin-bottom: 24px;
-  flex-wrap: wrap;
-}
-.filter-btn {
-  padding: 5px 16px; border-radius: 14px; border: 1px solid var(--border);
-  background: var(--card); color: var(--text-light); font-size: .78rem;
-  cursor: pointer; transition: all .2s; font-family: inherit;
-}
-.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
-.filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+/* ---- search ---- */
 .search-wrap {
   display: flex; gap: 6px; max-width: 460px; margin: 0 auto 32px;
   background: var(--card); border-radius: 26px; padding: 5px 5px 5px 18px;
@@ -60,124 +49,110 @@ body {
 
 #searchResult { max-width: 460px; margin: 0 auto 28px; }
 
+/* ---- masonry grid ---- */
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 14px;
+  column-count: 4;
+  column-gap: 16px;
 }
+.grid > * { break-inside: avoid; margin-bottom: 16px; }
 
-/* ---- card flip ---- */
+/* ---- flat card ---- */
 .card {
-  perspective: 700px;
-  min-height: 160px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.card.highlight .card-inner { border: 1.5px solid var(--accent); }
-
-.card-inner {
-  position: relative; width: 100%; height: 100%;
-  transition: transform .45s ease;
-  transform-style: preserve-3d;
-  background: var(--card); border-radius: 14px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.03);
-  min-height: 160px;
-}
-.card:hover .card-inner { box-shadow: 0 4px 14px rgba(0,0,0,.06); }
-
-.card.flipped .card-inner { transform: rotateY(180deg); }
-
-.card-front, .card-back {
-  position: absolute; inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  display: flex; flex-direction: column; align-items: center;
-  padding: 16px 12px 12px;
+  background: var(--card);
   border-radius: 14px;
-  overflow-y: auto;
+  padding: 18px 16px 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  transition: box-shadow .25s;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  display: block;
+  width: 100%;
 }
-.card-front { z-index: 2; justify-content: center; }
-.card-back { transform: rotateY(180deg); justify-content: flex-start; }
+.card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,.1);
+}
+.card.highlight {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px rgba(125,155,118,.15);
+  padding: 16px 14px 12px;
+}
 
-.card-front .es {
-  font-size: 1.25rem; font-weight: 600; color: #3a3a3a;
+.card .word-header {
+  display: flex; align-items: baseline; gap: 3px; margin-bottom: 6px;
+}
+.card .article {
+  font-size: .7rem; font-weight: 400; color: var(--accent);
+  font-style: italic;
+}
+.card .es {
+  font-size: 1.2rem; font-weight: 600; color: #3a3a3a;
   line-height: 1.3; word-break: break-word;
 }
-.card-front .article {
-  font-size: .7rem; font-weight: 400; color: var(--accent);
-  margin-right: 2px; font-style: italic;
+.card .zh {
+  font-size: .88rem; color: var(--text-light); margin-bottom: 8px;
+  line-height: 1.35;
 }
-.card-front .zh {
-  font-size: .85rem; color: var(--text-light); margin-top: 6px;
-  line-height: 1.3;
+.card .meta-row {
+  display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap;
 }
-.card-front .meta-row {
-  display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; justify-content: center;
-}
-.card-front .level-badge {
-  font-size: .6rem; color: var(--accent);
-  background: #eef5ec; padding: 2px 8px; border-radius: 6px;
-  text-transform: uppercase; letter-spacing: .04em;
-}
-.card-front .type-badge {
+.card .type-badge {
   font-size: .6rem; color: #a0906b;
   background: #fdf6ee; padding: 2px 8px; border-radius: 6px;
 }
-
-.card-back .back-section {
-  width: 100%; margin-bottom: 8px;
+.card .divider {
+  height: 1px; background: var(--border); margin: 0 0 10px;
 }
-.card-back .back-label {
-  font-size: .58rem; color: #bbb; text-transform: uppercase; letter-spacing: .06em;
-  margin-bottom: 4px; text-align: center;
+.card .section-label {
+  font-size: .58rem; color: #c5c1b8; text-transform: uppercase;
+  letter-spacing: .06em; margin-bottom: 3px;
 }
-.card-back .back-zh {
-  font-size: .88rem; color: var(--text); text-align: center; margin-bottom: 2px;
-}
-.card-back .example {
-  font-size: .62rem; color: #777; line-height: 1.35;
-  text-align: center; font-style: italic;
-  padding: 0 2px;
+.card .example {
+  font-size: .7rem; color: #777; line-height: 1.4;
+  font-style: italic; margin-bottom: 10px;
 }
 
-/* ---- conjugation table ---- */
-.conj-table {
+/* ---- conjugation in card ---- */
+.card .conj-table {
   width: 100%; font-size: .65rem; border-collapse: collapse;
+  margin-bottom: 10px;
 }
-.conj-table td {
+.card .conj-table td {
   padding: 2px 6px; vertical-align: middle;
 }
-.conj-table .pron {
+.card .conj-table .pron {
   text-align: right; color: var(--text-light); font-weight: 400;
   width: 45%; padding-right: 6px;
 }
-.conj-table .form {
+.card .conj-table .form {
   text-align: left; color: #3a3a3a; font-weight: 500;
   width: 55%;
 }
 
-.card-back .syns {
-  margin-top: 6px; display: flex; flex-wrap: wrap; gap: 3px;
-  justify-content: center;
+/* ---- synonyms in card ---- */
+.card .syns {
+  display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 10px;
 }
-.card-back .syns span {
+.card .syns span {
   font-size: .62rem; background: #f3f1ed; color: #9a9a9a;
   padding: 2px 7px; border-radius: 6px; white-space: nowrap;
 }
 
 /* ---- speak button ---- */
-.speak {
-  margin-top: 10px;
-  width: 28px; height: 28px; border-radius: 50%;
-  border: 1px solid var(--border); background: transparent;
-  cursor: pointer; font-size: .75rem; transition: all .2s;
-  display: flex; align-items: center; justify-content: center; color: var(--accent);
-  flex-shrink: 0;
+.card .speak-row {
+  display: flex; justify-content: flex-end; margin-top: 2px;
 }
-.speak:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.speak {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: none; background: transparent;
+  cursor: pointer; transition: all .2s;
+  display: flex; align-items: center; justify-content: center; color: var(--accent-dim);
+  flex-shrink: 0; padding: 0;
+}
+.speak:hover { background: var(--accent); color: #fff; }
+.speak svg { width: 15px; height: 15px; }
 
 .loading { text-align: center; padding: 16px; color: var(--text-light); font-size: .8rem; }
-.empty-state { text-align: center; padding: 40px; color: #d0ccc6; font-size: .85rem; }
+.empty-state { text-align: center; padding: 40px; color: #d0ccc6; font-size: .85rem; column-span: all; }
 
 /* ---- footer & download ---- */
 .footer-wrap { text-align: center; margin-top: 40px; }
@@ -200,29 +175,23 @@ body {
 .btn-download:hover { border-color: var(--accent); color: var(--accent); }
 .footer { font-size: .65rem; color: #d5d2cc; }
 
+@media (max-width: 900px) {
+  .grid { column-count: 3; }
+}
 @media (max-width: 600px) {
   .container { padding: 20px 10px 40px; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-  .card { min-height: 150px; }
-  .card-inner { min-height: 150px; }
-  .card-front, .card-back { padding: 12px 8px 8px; }
-  .card-front .es { font-size: 1.1rem; }
-  .card-front .zh { font-size: .8rem; }
-  .conj-table { font-size: .6rem; }
+  .grid { column-count: 2; column-gap: 10px; }
+  .grid > * { margin-bottom: 10px; }
+  .card { padding: 14px 12px 10px; }
+  .card .es { font-size: 1.05rem; }
+  .card .zh { font-size: .82rem; }
+  .card .conj-table { font-size: .6rem; }
 }
 </style>
 </head>
 <body>
 
 <div class="container">
-
-  <div class="filter-bar">
-    <button class="filter-btn active" data-level="all">Todos</button>
-    <button class="filter-btn" data-level="a1">A1</button>
-    <button class="filter-btn" data-level="a2">A2</button>
-    <button class="filter-btn" data-level="b1">B1</button>
-    <button class="filter-btn" data-level="b2">B2</button>
-  </div>
 
   <div class="search-wrap">
     <input type="text" id="searchInput" placeholder="输入西语或中文，自动翻译..." autocomplete="off">
@@ -235,7 +204,7 @@ body {
     <button class="btn-load-more" id="btnLoadMore">+ 加载更多词汇</button>
     <br>
     <button class="btn-download" id="btnDownload">&#x2B07; 下载当前页词汇 (CSV)</button>
-    <div class="footer">每日更新 &middot; 点击卡片翻转 &middot; 点击 &#x1F50A; 听发音</div>
+    <div class="footer">每日更新 &middot; 点击喇叭图标听发音</div>
   </div>
 </div>
 
@@ -587,11 +556,9 @@ function setDailyCache(words) {
   } catch {}
 }
 
-async function fetchDailyWords(level) {
+async function fetchDailyWords() {
   const cached = getDailyCache();
   if (cached && cached.length >= 12) return cached;
-
-  const levelTag = level && level !== "all" ? level : null;
 
   try {
     const res = await fetch("https://random-word-api.herokuapp.com/word?lang=es&number=30");
@@ -602,7 +569,7 @@ async function fetchDailyWords(level) {
     const results = await Promise.all(
       batch.map(async (w) => {
         const zh = await translate(w, "es", "zh");
-        return zh ? { es: w, zh, syn: [], level: levelTag } : null;
+        return zh ? { es: w, zh, syn: [] } : null;
       })
     );
     const valid = results.filter(Boolean);
@@ -612,11 +579,9 @@ async function fetchDailyWords(level) {
     }
   } catch {}
 
-  // Fallback: 词库随机选（跟随级别）
-  const pool = levelTag ? vocabulary.filter(w => w.level === levelTag) : vocabulary;
-  const source = pool.length >= 20 ? pool : vocabulary;
-  const shuffled = [...source].sort(() => Math.random() - 0.5);
-  const picks = shuffled.slice(0, 20).map(w => ({ es: w.es, zh: w.zh, syn: w.syn, level: w.level }));
+  // Fallback: 词库随机选
+  const shuffled = [...vocabulary].sort(() => Math.random() - 0.5);
+  const picks = shuffled.slice(0, 20).map(w => ({ es: w.es, zh: w.zh, syn: w.syn }));
   setDailyCache(picks);
   return picks;
 }
@@ -878,13 +843,13 @@ function getExample(word) {
   // Auto-generate
   const type = getWordType(word);
   const gender = getGender(word.es);
-  const art = gender || "el/la";
   if (type === "动词") {
     const conj = getConjugation(word.es) || [word.es+"o", word.es];
     return `Yo ${conj[0]} todos los días.`;
   }
   if (type === "名词") {
-    return `${art === "el" ? "El" : "La"} ${word.es} es importante.`;
+    const art = gender === "el" ? "El" : gender === "la" ? "La" : "El/La";
+    return `${art} ${word.es} es importante.`;
   }
   if (type === "形容词") {
     return `Es algo muy ${word.es}.`;
@@ -902,6 +867,7 @@ function escapeHTML(str) {
 function renderCard(word, opts = {}) {
   const card = document.createElement("div");
   card.className = "card";
+  if (opts.highlight) card.classList.add("highlight");
 
   const syns = getCardSynonyms(word);
   const synsHTML = syns.length
@@ -914,57 +880,31 @@ function renderCard(word, opts = {}) {
   let conjHTML = "";
   if (conj) {
     conjHTML = `
-      <div class="back-section">
-        <div class="back-label">现在时变位</div>
-        <table class="conj-table">
-          ${conj.map((form, i) => `
-            <tr><td class="pron">${PRONOUNS[i]}</td><td class="form">${escapeHTML(form)}</td></tr>
-          `).join("")}
-        </table>
-      </div>`;
+      <div class="section-label">现在时变位</div>
+      <table class="conj-table">
+        ${conj.map((form, i) => `
+          <tr><td class="pron">${PRONOUNS[i]}</td><td class="form">${escapeHTML(form)}</td></tr>
+        `).join("")}
+      </table>`;
   }
 
-  const levelLabel = word.level ? word.level.toUpperCase() : "";
   const article = getGender(word.es);
   const artHTML = article ? `<span class="article">${article}</span>` : "";
   const typeLabel = getWordType(word);
   const example = getExample(word);
 
-  const hasMeta = levelLabel || typeLabel;
-
   card.innerHTML = `
-    <div class="card-inner${opts.highlight ? " highlight" : ""}">
-      <div class="card-front">
-        <div class="es">${artHTML}${escapeHTML(word.es)}</div>
-        <div class="zh">${escapeHTML(word.zh)}</div>
-        ${hasMeta ? `<div class="meta-row">
-          ${typeLabel ? `<span class="type-badge">${typeLabel}</span>` : ""}
-          ${levelLabel ? `<span class="level-badge">${levelLabel}</span>` : ""}
-        </div>` : ""}
-        <button class="speak" title="发音">&#x1F50A;</button>
-      </div>
-      <div class="card-back">
-        <div class="back-section">
-          <div class="back-label">中文</div>
-          <div class="back-zh">${escapeHTML(word.zh)}</div>
-        </div>
-        <div class="back-section">
-          <div class="back-label">例句</div>
-          <div class="example">${escapeHTML(example)}</div>
-        </div>
-        ${conjHTML}
-        ${synsHTML ? `<div class="back-section"><div class="back-label">近义词</div>${synsHTML}</div>` : ""}
-      </div>
-    </div>
+    <div class="word-header">${artHTML}<span class="es">${escapeHTML(word.es)}</span></div>
+    <div class="zh">${escapeHTML(word.zh)}</div>
+    ${typeLabel ? `<div class="meta-row"><span class="type-badge">${typeLabel}</span></div>` : ""}
+    <div class="divider"></div>
+    <div class="section-label">例句</div>
+    <div class="example">${escapeHTML(example)}</div>
+    ${conjHTML}
+    ${synsHTML ? `<div class="section-label">近义词</div>${synsHTML}` : ""}
+    <div class="speak-row"><button class="speak" title="发音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button></div>
   `;
 
-  // Flip on card click (not on speak)
-  card.addEventListener("click", (e) => {
-    if (e.target.closest(".speak")) return;
-    card.classList.toggle("flipped");
-  });
-
-  // Speak
   card.querySelector(".speak").addEventListener("click", (e) => {
     e.stopPropagation();
     speak(word.es);
@@ -973,67 +913,30 @@ function renderCard(word, opts = {}) {
   return card;
 }
 
-// ============ 筛选 ============
-const FILTER_KEY = "vocab_filter";
-
-function loadFilter() {
-  try { return localStorage.getItem(FILTER_KEY) || "all"; } catch { return "all"; }
-}
-
-function saveFilter(level) {
-  try { localStorage.setItem(FILTER_KEY, level); } catch {}
-}
-
-let currentFilter = loadFilter();
-const filterBtns = document.querySelectorAll(".filter-btn");
 const allWords = [];
 
-// 恢复筛选按钮 UI
-filterBtns.forEach(btn => {
-  if (btn.dataset.level === currentFilter) btn.classList.add("active");
-  else btn.classList.remove("active");
-});
-
-filterBtns.forEach(btn => {
-  btn.addEventListener("click", () => {
-    filterBtns.forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentFilter = btn.dataset.level;
-    saveFilter(currentFilter);
-    renderGrid(grid, allWords);
-    updateLoadMoreBtn();
-  });
-});
-
-function getFilteredWords(words) {
-  if (currentFilter === "all") return words;
-  return words.filter(w => w.level === currentFilter);
-}
-
 function renderGrid(container, words) {
-  const filtered = getFilteredWords(words);
   container.innerHTML = "";
-  if (filtered.length === 0) {
-    container.innerHTML = '<div class="empty-state">该级别暂无词汇</div>';
+  if (words.length === 0) {
+    container.innerHTML = '<div class="empty-state">暂无词汇</div>';
     return;
   }
-  filtered.forEach(w => container.appendChild(renderCard(w)));
+  words.forEach(w => container.appendChild(renderCard(w)));
 }
 
 // ============ 下载 ============
 document.getElementById("btnDownload").addEventListener("click", () => {
-  const filtered = getFilteredWords(allWords);
-  const header = "﻿" + "Spanish,Chinese,Level\n";
-  const rows = filtered.map(w => {
+  const header = "﻿" + "Spanish,Chinese\n";
+  const rows = allWords.map(w => {
     const zh = w.zh.replace(/"/g, '""');
-    return `"${w.es}","${zh}","${w.level || ""}"`;
+    return `"${w.es}","${zh}"`;
   }).join("\n");
   const csv = header + rows;
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `spanish-vocab-${currentFilter}-${new Date().toISOString().slice(0,10)}.csv`;
+  a.download = `spanish-vocab-${new Date().toISOString().slice(0,10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 });
@@ -1056,16 +959,14 @@ async function doSearch() {
     return;
   }
 
-  const levelTag = currentFilter !== "all" ? currentFilter : null;
   const word = {
     es: dir === "es-zh" ? query : translated,
     zh: dir === "es-zh" ? translated : query,
-    syn: [],
-    level: levelTag
+    syn: []
   };
 
   const match = vocabulary.find(v => v.es.toLowerCase() === word.es.toLowerCase());
-  if (match) { word.syn = match.syn; word.level = match.level || word.level; }
+  if (match) { word.syn = match.syn; }
 
   searchResult.innerHTML = "";
   searchResult.appendChild(renderCard(word, { highlight: true }));
@@ -1085,7 +986,7 @@ searchInput.addEventListener("keydown", (e) => {
 
 // ============ 启动 ============
 (async function init() {
-  const daily = await fetchDailyWords(currentFilter);
+  const daily = await fetchDailyWords();
   const seen = new Set(daily.map(w => w.es.toLowerCase()));
   const vocabOnly = vocabulary.filter(w => !seen.has(w.es.toLowerCase()));
   allWords.push(...daily, ...vocabOnly);
@@ -1104,7 +1005,6 @@ document.getElementById("btnLoadMore").addEventListener("click", async () => {
 
   // 从 API 获取生词并翻译
   let newWords = [];
-  const levelTag = currentFilter !== "all" ? currentFilter : null;
   try {
     const res = await fetch(`https://random-word-api.herokuapp.com/word?lang=es&number=${LOAD_BATCH + 10}`);
     if (res.ok) {
@@ -1115,7 +1015,7 @@ document.getElementById("btnLoadMore").addEventListener("click", async () => {
       const results = await Promise.all(
         batch.map(async (w) => {
           const zh = await translate(w, "es", "zh");
-          return zh ? { es: w, zh, syn: [], level: levelTag } : null;
+          return zh ? { es: w, zh, syn: [] } : null;
         })
       );
       newWords = results.filter(Boolean);
@@ -1126,11 +1026,9 @@ document.getElementById("btnLoadMore").addEventListener("click", async () => {
   if (newWords.length === 0) {
     const existing = new Set(allWords.map(w => w.es.toLowerCase()));
     const available = vocabulary.filter(w => !existing.has(w.es.toLowerCase()));
-    const pool = levelTag ? available.filter(w => w.level === levelTag) : available;
-    const source = pool.length > 0 ? pool : available;
-    if (source.length > 0) {
-      const shuffled = source.sort(() => Math.random() - 0.5);
-      newWords = shuffled.slice(0, LOAD_BATCH).map(w => ({ es: w.es, zh: w.zh, syn: w.syn, level: w.level }));
+    if (available.length > 0) {
+      const shuffled = available.sort(() => Math.random() - 0.5);
+      newWords = shuffled.slice(0, LOAD_BATCH).map(w => ({ es: w.es, zh: w.zh, syn: w.syn }));
     }
   }
 
@@ -1147,17 +1045,14 @@ document.getElementById("btnLoadMore").addEventListener("click", async () => {
 function updateLoadMoreBtn() {
   const btn = document.getElementById("btnLoadMore");
   const total = allWords.length;
-  const visible = getFilteredWords(allWords).length;
   if (total >= MAX_WORDS) {
-    btn.innerHTML = `已满 ${MAX_WORDS} 词 (当前显示 ${visible})`;
+    btn.innerHTML = `已满 ${MAX_WORDS} 词`;
     btn.disabled = true;
   } else {
-    btn.innerHTML = `+ 加载更多词汇 (${visible} 可见 / ${total} 总计)`;
+    btn.innerHTML = `+ 加载更多词汇 (${total} 总计)`;
     btn.disabled = false;
   }
 }
-
-// 切换筛选时更新按钮已在 filterBtns.forEach 中调用 updateLoadMoreBtn
 </script>
 
 </body>
